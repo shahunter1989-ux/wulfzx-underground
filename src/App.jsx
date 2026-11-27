@@ -4,6 +4,7 @@ import fieldquoteGuidePages from './fieldquote-guide.json'
 import garageGuidePages from './garage-guide.json'
 import CarDetailingGuide from './CarDetailingGuide'
 import React from 'react'
+import GTABoardingPassBubble from './components/GTABoardingPassBubble'
 import MainWebsite from './MainWebsite'
 import ArcadePage from './ArcadePage'
 import { links as sharedLinks } from './content'
@@ -639,6 +640,7 @@ function HubPage() {
         </section>
       </div>
       {menu && <WorkshopMenu {...menu} theme={theme} onGuide={setGuide} onClose={() => { setMenu(null); requestAnimationFrame(() => menu.trigger.focus()) }} />}
+      <GTABoardingPassBubble paused={motionPaused} />
       {guide?.id === 'dayrange' && <InstructionViewer instructions={dayRangeInstructions} onClose={() => setGuide(null)} />}
       {guide && guide.id !== 'dayrange' && <CarDetailingGuide {...guides[guide.id]} title={'How to use ' + guide.title} onClose={() => setGuide(null)} />}
     </main>

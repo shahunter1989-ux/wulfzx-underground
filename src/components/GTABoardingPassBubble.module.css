@@ -1,0 +1,76 @@
+.space {
+  width: 100%;
+  /* Let the last links scroll fully above the floating control. */
+  height: calc(144px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+.bubble {
+  position: fixed;
+  z-index: 10;
+  right: max(24px, env(safe-area-inset-right, 0px));
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  pointer-events: auto;
+  text-decoration: none;
+  text-align: center;
+  color: #fff8ee;
+  border: 2px solid #ffd0a0;
+  background: linear-gradient(180deg, #ff9866ed 0%, #ff4fa3e8 48%, #9859e8ed 75%, #21132f 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 2px 3px #ffffff99, inset 0 -5px 12px #21132f33, 0 0 18px #ff4fa34d, 0 5px 30px #9859e84d;
+  animation: gta-bubble-float 5s ease-in-out infinite;
+  transition: scale 180ms ease, box-shadow 180ms ease;
+}
+.scenery { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bubble::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1px solid #fff3dd66; box-shadow: inset 0 3px 9px #ffffff33; pointer-events: none; }
+.title {
+  position: relative;
+  font: 900 30px/.95 Impact, 'Arial Black', sans-serif;
+  letter-spacing: -.055em;
+  -webkit-text-stroke: 1.2px #21132f;
+  paint-order: stroke fill;
+  text-shadow: 2px 3px 0 #21132f, -1px -1px 0 #21132f;
+  transform: rotate(-5deg);
+}
+.numeral { color: #ffd0a0; }
+.subtitle {
+  position: relative;
+  font: 900 9px/1.2 system-ui, sans-serif;
+  letter-spacing: .12em;
+  padding: 3px 7px;
+  border-block: 1px solid #ffd0a0a6;
+  background: #21132fd9;
+  text-shadow: 0 1px 2px #21132f;
+}
+.bubble:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+.bubble[data-paused='true'] { animation-play-state: paused; }
+@media (hover: hover) {
+  .bubble:hover { scale: 1.06; box-shadow: 0 0 24px #ff4fa380, 0 6px 36px #9859e880; }
+}
+@keyframes gta-bubble-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+/* When there is no outer gutter, dock in our own trailing space so cards
+   and navigation remain unobstructed, including on short mobile screens. */
+@media (max-width: 1200px) {
+  .space { position: relative; }
+  .bubble { position: absolute; }
+}
+@media (max-width: 640px) {
+  .space { height: calc(116px + env(safe-area-inset-bottom, 0px)); }
+  .bubble { width: 88px; height: 88px; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+  .title { font-size: 25px; }
+  .subtitle { font-size: 7px; padding: 2px 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble { animation: none; transition: none; }
+  .bubble:hover { scale: 1; }
+}

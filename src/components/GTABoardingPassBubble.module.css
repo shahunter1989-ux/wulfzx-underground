@@ -74,3 +74,26 @@
   .bubble { animation: none; transition: none; }
   .bubble:hover { scale: 1; }
 }
+
+/* Separate Vault 76 shortcut, sharing the unobstructed mobile docking space. */
+.resident {
+  bottom: calc(max(24px, env(safe-area-inset-bottom, 0px)) + 132px);
+  color: #f5d15a;
+  border-color: #f5d15a;
+  background: radial-gradient(circle at 35% 25%, #386b91, #173b60 65%, #091d31);
+  box-shadow: inset 0 2px 3px #ffffff55, 0 0 18px #f5d15a33, 0 5px 30px #07162466;
+  gap: 0;
+  animation-delay: -2.5s;
+}
+.vaultLabel { font: 700 11px/1.2 'Courier New', monospace; letter-spacing: .2em; }
+.vaultNumber { font: 400 47px/1 Impact, 'Arial Narrow', sans-serif; text-shadow: 2px 2px #071624; }
+.residentLabel { font: 700 9px/1.5 'Courier New', monospace; letter-spacing: .06em; border-top: 1px solid #f5d15a88; }
+@media (max-width: 1200px) {
+  .resident { bottom: max(24px, env(safe-area-inset-bottom, 0px)); right: calc(max(24px, env(safe-area-inset-right, 0px)) + 132px); }
+}
+@media (max-width: 640px) {
+  .resident { bottom: max(16px, env(safe-area-inset-bottom, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 104px); }
+  .vaultLabel { font-size: 9px; }
+  .vaultNumber { font-size: 36px; }
+  .residentLabel { font-size: 7px; }
+}

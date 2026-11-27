@@ -1,14 +1,16 @@
 import React from 'react'
+import ResidentRegistrationBubble from './ResidentRegistrationBubble'
 import styles from './GTABoardingPassBubble.module.css'
 
 // Build-time toggle; the standalone application remains available when false.
 export const GTA_BOARDING_PASS_BUBBLE_ENABLED = import.meta.env.VITE_GTA_BOARDING_PASS_BUBBLE !== 'false'
 
 export default function GTABoardingPassBubble({ paused = false }) {
-  if (!GTA_BOARDING_PASS_BUBBLE_ENABLED) return null
+  
   return (
     <div className={styles.space}>
-      <a className={styles.bubble} href={`${import.meta.env.BASE_URL}gta-vi-boarding-pass/`}
+      <ResidentRegistrationBubble paused={paused} />
+      {GTA_BOARDING_PASS_BUBBLE_ENABLED && <a className={styles.bubble} href={`${import.meta.env.BASE_URL}gta-vi-boarding-pass/`}
         aria-label="GTA VI Boarding Pass — create your boarding pass" data-paused={paused}>
         <svg className={styles.scenery} viewBox="0 0 112 112" aria-hidden="true">
           <circle cx="76" cy="32" r="24" fill="#ffd0a0" />
@@ -20,7 +22,7 @@ export default function GTABoardingPassBubble({ paused = false }) {
         </svg>
         <span className={styles.title}>GTA <span className={styles.numeral}>VI</span></span>
         <span className={styles.subtitle}>BOARDING<br />PASS</span>
-      </a>
+      </a>}
     </div>
   )
 }

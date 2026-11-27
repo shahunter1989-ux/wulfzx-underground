@@ -6,7 +6,7 @@ import styles from './GTABoardingPassBubble.module.css'
 export const GTA_BOARDING_PASS_BUBBLE_ENABLED = import.meta.env.VITE_GTA_BOARDING_PASS_BUBBLE !== 'false'
 
 export default function GTABoardingPassBubble({ paused = false }) {
-  
+
   return (
     <div className={styles.space}>
       <ResidentRegistrationBubble paused={paused} />

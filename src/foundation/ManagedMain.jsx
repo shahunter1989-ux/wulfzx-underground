@@ -57,11 +57,13 @@ export function SiteHeader({ preview = false }) {
         <a href="/main/gallery/">Gallery</a>
         <a href="https://tpod-pi.vercel.app/">Music</a>
         <a href="/arcade/">Arcade</a>
-        <a href={`${import.meta.env.BASE_URL}social-creator-card/`}>WZXU Creator Studio</a>
         <a className="wf-nav-contact" href={`/main/contact/${p}`}>
           Contact ↗
         </a>
       </nav>
+      <a className="wf-studio-cta" href={`${import.meta.env.BASE_URL}social-creator-card/`}>
+        <span aria-hidden="true">✦</span> WZXU Creator Studio
+      </a>
     </header>
   );
 }

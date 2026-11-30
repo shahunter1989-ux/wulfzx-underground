@@ -1,5 +1,6 @@
 import React from 'react'
 import ResidentRegistrationBubble from './ResidentRegistrationBubble'
+import CreatorStudioShortcut from './CreatorStudioShortcut'
 import styles from './GTABoardingPassBubble.module.css'
 
 // Build-time toggle; the standalone application remains available when false.
@@ -9,6 +10,7 @@ export default function GTABoardingPassBubble({ paused = false }) {
 
   return (
     <div className={styles.space}>
+      <CreatorStudioShortcut paused={paused} />
       <ResidentRegistrationBubble paused={paused} />
       {GTA_BOARDING_PASS_BUBBLE_ENABLED && <a className={styles.bubble} href={`${import.meta.env.BASE_URL}gta-vi-boarding-pass/`}
         aria-label="GTA VI Boarding Pass — create your boarding pass" data-paused={paused}>

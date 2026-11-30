@@ -1,0 +1,87 @@
+.shortcut {
+  position: fixed;
+  z-index: 10;
+  right: max(24px, env(safe-area-inset-right, 0px));
+  bottom: calc(max(24px, env(safe-area-inset-bottom, 0px)) + 264px);
+  display: grid;
+  width: 112px;
+  height: 92px;
+  pointer-events: auto;
+  color: #f7f4ff;
+  text-decoration: none;
+  filter: drop-shadow(0 4px 10px #16112d99);
+  animation: float 5s ease-in-out -1.25s infinite;
+}
+
+.face {
+  --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  position: relative;
+  display: grid;
+  align-content: center;
+  padding-inline: 13px;
+  gap: 5px;
+  isolation: isolate;
+  clip-path: var(--cut);
+  background: linear-gradient(145deg, #7ff5db, #41486e 55%, #d1aeff);
+  font: 750 17px/1.02 system-ui, sans-serif;
+  transition: filter 160ms ease;
+}
+
+.face::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  content: '';
+  clip-path: var(--cut);
+  background: linear-gradient(145deg, #193d46, #131b2c 48%, #30214d);
+}
+
+.brand {
+  color: #91f8e1;
+  font: 750 9px/1 system-ui, sans-serif;
+  letter-spacing: .18em;
+}
+
+.arrow {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  color: #d1aeff;
+  font-size: 15px;
+}
+
+.shortcut:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.shortcut[data-paused='true'] { animation-play-state: paused; }
+
+@media (hover: hover) {
+  .shortcut:hover .face { filter: brightness(1.22); }
+}
+
+@keyframes float {
+  50% { transform: translateY(-6px); }
+}
+
+@media (max-width: 1200px) {
+  .shortcut {
+    position: absolute;
+    right: calc(max(24px, env(safe-area-inset-right, 0px)) + 264px);
+    bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  .shortcut {
+    right: calc(max(12px, env(safe-area-inset-right, 0px)) + 208px);
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    width: min(88px, calc(100% - max(12px, env(safe-area-inset-right, 0px)) - 208px - max(4px, env(safe-area-inset-left, 0px))));
+    height: 76px;
+  }
+
+  .face { padding-inline: 8px; font-size: 15px; }
+  .arrow { right: 6px; bottom: 5px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcut { animation: none; }
+  .face { transition: none; }
+}

@@ -61,7 +61,7 @@ export function SiteHeader({ preview = false }) {
           Contact ↗
         </a>
       </nav>
-      <a className="wf-studio-cta" href={`${import.meta.env.BASE_URL}social/creator/`}>
+      <a className="wf-studio-cta" href={`${import.meta.env.BASE_URL}creator-studio/`}>
         <span aria-hidden="true">✦</span> WZXU Creator Studio
       </a>
     </header>

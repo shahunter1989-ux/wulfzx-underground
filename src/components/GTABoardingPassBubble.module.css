@@ -4,11 +4,21 @@
   height: calc(144px + env(safe-area-inset-bottom, 0px));
   pointer-events: none;
 }
-.bubble {
+.shortcuts {
   position: fixed;
   z-index: 10;
   right: max(24px, env(safe-area-inset-right, 0px));
   bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+.bubble {
+  position: relative;
   box-sizing: border-box;
   width: 112px;
   height: 112px;
@@ -31,6 +41,25 @@
   animation: gta-bubble-float 5s ease-in-out infinite;
   transition: scale 180ms ease, box-shadow 180ms ease;
 }
+.bubble.network {
+  color: #b7ffea;
+  border-color: #8bffe1;
+  background: radial-gradient(circle at top, #124c51, #091720 75%);
+  box-shadow: inset 0 2px 5px #8bffe140, 0 0 18px #8bffe140;
+}
+.network img { width: 44%; height: auto; }
+.network span { font: 800 9px/1 system-ui, sans-serif; letter-spacing: .1em; }
+.bubble.resident {
+  color: #f5d15a;
+  border-color: #f5d15a;
+  background: radial-gradient(circle at 35% 25%, #386b91, #173b60 65%, #091d31);
+  box-shadow: inset 0 2px 3px #ffffff55, 0 0 18px #f5d15a33, 0 5px 30px #07162466;
+  gap: 0;
+  animation-delay: -2.5s;
+}
+.vaultLabel { font: 700 11px/1.2 'Courier New', monospace; letter-spacing: .2em; }
+.vaultNumber { font: 400 47px/1 Impact, 'Arial Narrow', sans-serif; text-shadow: 2px 2px #071624; }
+.residentLabel { font: 700 9px/1.5 'Courier New', monospace; letter-spacing: .06em; border-top: 1px solid #f5d15a88; }
 .scenery { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .bubble::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1px solid #fff3dd66; box-shadow: inset 0 3px 9px #ffffff33; pointer-events: none; }
 .title {
@@ -61,39 +90,19 @@
 /* When there is no outer gutter, dock in our own trailing space so cards
    and navigation remain unobstructed, including on short mobile screens. */
 @media (max-width: 1200px) {
-  .space { position: relative; }
-  .bubble { position: absolute; }
+  .space { height: auto; padding: 16px 24px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .shortcuts { position: relative; inset: auto; flex-direction: row; }
 }
 @media (max-width: 640px) {
-  .space { height: calc(116px + env(safe-area-inset-bottom, 0px)); }
-  .bubble { width: 88px; height: 88px; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+  .space { padding-inline: 12px; }
+  .bubble { width: 76px; height: 76px; }
+  .shortcuts { gap: 8px; }
+  .vaultNumber { font-size: 36px; }
+  .residentLabel { font-size: 7px; }
   .title { font-size: 25px; }
   .subtitle { font-size: 7px; padding: 2px 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bubble { animation: none; transition: none; }
   .bubble:hover { scale: 1; }
-}
-
-/* Separate Vault 76 shortcut, sharing the unobstructed mobile docking space. */
-.resident {
-  bottom: calc(max(24px, env(safe-area-inset-bottom, 0px)) + 132px);
-  color: #f5d15a;
-  border-color: #f5d15a;
-  background: radial-gradient(circle at 35% 25%, #386b91, #173b60 65%, #091d31);
-  box-shadow: inset 0 2px 3px #ffffff55, 0 0 18px #f5d15a33, 0 5px 30px #07162466;
-  gap: 0;
-  animation-delay: -2.5s;
-}
-.vaultLabel { font: 700 11px/1.2 'Courier New', monospace; letter-spacing: .2em; }
-.vaultNumber { font: 400 47px/1 Impact, 'Arial Narrow', sans-serif; text-shadow: 2px 2px #071624; }
-.residentLabel { font: 700 9px/1.5 'Courier New', monospace; letter-spacing: .06em; border-top: 1px solid #f5d15a88; }
-@media (max-width: 1200px) {
-  .resident { bottom: max(24px, env(safe-area-inset-bottom, 0px)); right: calc(max(24px, env(safe-area-inset-right, 0px)) + 132px); }
-}
-@media (max-width: 640px) {
-  .resident { bottom: max(16px, env(safe-area-inset-bottom, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 104px); }
-  .vaultLabel { font-size: 9px; }
-  .vaultNumber { font-size: 36px; }
-  .residentLabel { font-size: 7px; }
 }

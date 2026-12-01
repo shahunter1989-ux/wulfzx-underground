@@ -158,6 +158,24 @@ function Projects({ content, all = false }) {
             <ProjectCard key={item.id} item={item} />
           ))}
       </div>
+      <section aria-labelledby="future-projects-title">
+        <div className="wf-section-heading">
+          <h2 id="future-projects-title">Future projects</h2>
+        </div>
+        <div className="wf-project-grid">
+          <div className="wf-network-project">
+            <ProjectCard item={{
+              category: "Network tools",
+              title: "WZXU Network Interface",
+              description: "View the connection details your browser shares for this device and run an internet speed test.",
+              image: "/network-interface/network-icon.svg",
+              imageAlt: "",
+              href: "/network-interface/",
+              buttonLabel: "Open dashboard",
+            }} />
+          </div>
+        </div>
+      </section>
       {!projects.length && <p>New projects are on their way.</p>}
     </section>
   );

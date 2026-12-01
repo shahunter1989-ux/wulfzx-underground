@@ -36,7 +36,14 @@ export default function SpeedTest(){
    test.play();
   }catch{dispose();setRunning(false);setStatus('Unable to start');setError('Speed testing is unavailable in this browser.');}
  }
- return <section className="home-controls speed-test" data-running={running} data-phase={running ? phase : undefined} data-finished={!running && status==='Finished'} aria-labelledby="speed-test-title"><header className="brand-bar"><strong>WZXU</strong><a href="/">Link Hub</a></header>
+ return <section className="home-controls speed-test" data-running={running} data-phase={running ? phase : undefined} data-finished={!running && status==='Finished'} aria-labelledby="speed-test-title">
+  <header className="brand-bar">
+    <strong>WZXU</strong>
+    <nav className="site-links" aria-label="WZXU website">
+      <a href="/main/">Home</a>
+      <a href="/">Link Hub</a>
+    </nav>
+  </header>
   <div className="home-intro"><h1 id="speed-test-title">Speed Test</h1><p>Measures your connection to Cloudflare.</p></div>
   <div className="speed-actions">
     <div className="meter">

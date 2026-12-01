@@ -17,6 +17,10 @@ body {
 }
 .brand-bar, .home-intro, .about-test { grid-column: 1 / -1; }
 .brand-bar { display: flex; justify-content: space-between; align-items: center; }
+.brand-bar { gap: 12px; flex-wrap: wrap; }
+.site-links { display: flex; align-items: center; gap: 8px; }
+.site-links a { padding: 6px 10px; border: 1px solid #435e82; border-radius: 7px; text-decoration: none; white-space: nowrap; }
+.site-links a:hover { background: #152d51; border-color: #88c5ff; }
 .brand-bar strong { font-size: clamp(1.35rem,3vw,2.4rem); font-weight: 900; letter-spacing: .1em; }
 .brand-bar strong::before { content: ''; display: inline-block; width: .5em; height: .65em; margin-right: .45em; transform: skewX(-22deg); background: #2bbcff; }
 a { color: #c8e8ff; text-underline-offset: 5px; }

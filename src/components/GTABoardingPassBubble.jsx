@@ -26,9 +26,9 @@ export default function GTABoardingPassBubble({ paused = false }) {
           <span className={styles.subtitle}>BOARDING<br />PASS</span>
         </a>}
         <a className={`${styles.bubble} ${styles.network}`} href="/network-interface/"
-          aria-label="WZXU Network Interface" data-paused={paused}>
+          aria-label="WZXU Speed Test" data-paused={paused}>
           <img src="/network-interface/network-icon.svg" width="48" height="48" alt="" />
-          <span>NETWORK</span>
+          <span>SPEED TEST</span>
         </a>
       </nav>
     </div>

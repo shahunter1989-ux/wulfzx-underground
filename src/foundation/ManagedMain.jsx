@@ -166,12 +166,12 @@ function Projects({ content, all = false }) {
           <div className="wf-network-project">
             <ProjectCard item={{
               category: "Network tools",
-              title: "WZXU Network Interface",
-              description: "View the connection details your browser shares for this device and run an internet speed test.",
+              title: "WZXU Speed Test",
+              description: "Measure download speed, upload speed, latency, and jitter from your browser.",
               image: "/network-interface/network-icon.svg",
               imageAlt: "",
               href: "/network-interface/",
-              buttonLabel: "Open dashboard",
+              buttonLabel: "Open speed test",
             }} />
           </div>
         </div>

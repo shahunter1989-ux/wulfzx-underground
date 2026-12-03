@@ -1,0 +1,11 @@
+.generators { max-width: 920px; }
+.generators nav { margin-bottom: 20px; }
+.generators nav a { min-height: 44px; }
+#generator { max-width: 650px; margin: auto; }
+#generator label { display: block; margin-top: 13px; font-weight: 700; }
+#generator button { width: auto; margin: 12px 6px 0 0; }
+#generator output { display: block; overflow-wrap: anywhere; font-weight: 800; font-size: clamp(1.4rem,3.2vw,2.35rem); margin: 22px 0 5px; }
+#generator .generator-check { display: flex; align-items: center; gap: 8px; }
+#generator input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--cyan); }
+#generator a.primary { display: inline-flex; align-items: center; margin: 14px 6px 0 0; }
+#generator textarea { min-height: 90px; }

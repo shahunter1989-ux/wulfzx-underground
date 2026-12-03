@@ -18,7 +18,7 @@ const printArtworkKey = 'wzxu.creator-studio.print-artwork';
 const requestedTool = new URLSearchParams(location.search).get('tool');
 const tool = requestedTool === 'cleanup' ? 'resize' : requestedTool;
 const imageTools = ['resize','thumbnail','collage','convert','watermark'];
-if (tool !== 'stickers' && tool !== 'qr' && tool !== 'product-ad' && !imageTools.includes(tool)) {
+if (tool !== 'photo' && tool !== 'stickers' && tool !== 'qr' && tool !== 'product-ad' && !imageTools.includes(tool)) {
  document.querySelector('.studio-nav a[href="./"]').setAttribute('aria-current','page');
  await import('./studio.js');
 } else {
@@ -26,7 +26,8 @@ if (tool !== 'stickers' && tool !== 'qr' && tool !== 'product-ad' && !imageTools
  const panel = document.querySelector('#studio-tool');
  panel.hidden = false;
  document.querySelector('[href="./?tool='+tool+'"]').setAttribute('aria-current','page');
- if (tool === 'stickers') stickers(panel);
+ if (tool === 'photo') await (await import('./photo/editor.js')).mountPhotoStudio(panel);
+ else if (tool === 'stickers') stickers(panel);
  else if (tool === 'qr') await qr(panel);
  else if (tool === 'product-ad') (await import('./product-ad.js')).mountProductAd(panel);
  else (await import('./image-tools.js')).mountImageTool(panel,tool);

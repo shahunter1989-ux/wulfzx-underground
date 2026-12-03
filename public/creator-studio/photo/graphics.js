@@ -1,3 +1,5 @@
+import { drawBusinessArt } from './business-art.js';
+
 export const graphicDesigns = [
   ['Camera badge','camera','Illustrations','Photography','photo camera lens snapshot','#f6c66e','#222640','#fbf4e4'],
   ['Mountain horizon','mountain','Illustrations','Outdoors','nature landscape mountains hiking adventure','#67c9ad','#163e4d','#ffe3a0'],
@@ -25,6 +27,10 @@ const trace = (ctx, points) => {
 
 export function drawGraphic(ctx,item) {
   const kind = item.variant.slice('graphic-'.length);
+  if (kind.startsWith('business-')) {
+    drawBusinessArt(ctx,item);
+    return;
+  }
   ctx.scale(item.w/100,item.h/100);
   ctx.lineWidth = item.weight / 2;
   ctx.lineJoin = 'round';
@@ -119,6 +125,33 @@ export function drawGraphic(ctx,item) {
     ctx.beginPath(); ctx.moveTo(50,93); ctx.bezierCurveTo(10,54,6,15,50,11);
     ctx.bezierCurveTo(94,15,90,54,50,93); paint(item.fill);
     circle(50,40,13,item.ink);
+  } else if (kind === 'front-door') {
+    polygon([[9,45],[50,12],[91,45],[83,45],[83,87],[17,87],[17,45]]);
+    round(36,52,28,35,3,item.ink);
+    circle(56,71,2,item.stroke);
+    polygon([[8,45],[50,10],[92,45],[86,51],[50,21],[14,51]],item.ink);
+  } else if (kind === 'closing-key') {
+    polygon([[22,64],[55,36],[66,48],[64,61],[55,59],[55,69],[46,67],[46,77],[33,83],[24,79]]);
+    circle(69,33,22);
+    circle(69,33,8,item.ink);
+  } else if (kind === 'showing-calendar') {
+    round(13,23,74,61,7);
+    round(13,23,74,20,6,item.ink);
+    round(29,14,6,19,3,item.stroke);
+    round(65,14,6,19,3,item.stroke);
+    polygon([[32,63],[39,56],[48,65],[64,50],[71,57],[48,78]],item.stroke);
+  } else if (kind === 'floor-plan') {
+    round(13,13,74,74,2);
+    round(20,20,25,34,1,item.ink);
+    round(54,20,26,20,1,item.ink);
+    round(54,48,26,32,1,item.ink);
+    round(20,64,25,16,1,item.ink);
+  } else if (kind === 'listing-flag') {
+    round(25,13,8,78,2,item.stroke);
+    round(22,19,62,7,2,item.stroke);
+    round(35,32,44,33,4);
+    round(43,42,28,4,1,item.ink);
+    round(48,52,18,4,1,item.ink);
   } else if (kind === 'stamp') {
     circle(50,50,42);
     circle(50,50,33,item.ink);

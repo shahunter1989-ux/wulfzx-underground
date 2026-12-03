@@ -32,6 +32,18 @@
   padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .ps-canvas canvas { width: min(100%, calc(62vh * var(--photo-aspect, 1))); height: auto; aspect-ratio: var(--photo-ratio, 1 / 1); }
 .ps-stage .hint { font-size: .875rem; }
+.ps-export-dialog {
+  width: min(42rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem);
+  padding: 1rem; border: 1px solid var(--line); border-radius: .9rem;
+  background: var(--panel); color: var(--text);
+}
+.ps-export-dialog::backdrop { background: #000a; }
+.ps-export-dialog h2 { margin: 0 0 .85rem; }
+.ps-export-dialog canvas {
+  display: block; max-width: 100%; max-height: 43vh; width: auto; height: auto;
+  margin: .75rem auto; border: 1px solid var(--line); background: repeating-conic-gradient(#aaa 0% 25%,#eee 0% 50%) 0 0/16px 16px;
+}
+.ps-export-dialog .ps-actions { justify-content: flex-end; }
 .ps-inspector textarea { width: 100%; }
 @media (max-width: 900px) {
   .ps-layout { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -71,6 +83,17 @@
 .ps-assets-large { grid-template-columns: 1fr; max-height: 470px; }
 .ps-assets-large button canvas { width: min(100%,180px); }
 .ps-assets-large button img { width: min(100%,140px); height: 95px; }
+.ps-assets-business > div { align-content: stretch; }
+.ps-assets-business > div > button:first-child {
+  display: grid;
+  grid-template-rows: auto minmax(2.65em,auto);
+  align-items: start;
+  justify-items: center;
+  height: 100%;
+  line-height: 1.25;
+  text-align: center;
+}
+.ps-assets-business button canvas { display: block; }
 .ps-layer-list { list-style: none; margin: 0; padding: 2px; display: grid; gap: 5px; max-height: 255px; overflow: auto; }
 .ps-layer-row { display: grid; grid-template-columns: 32px minmax(0,1fr) 32px 32px; align-items: stretch; gap: 3px; }
 .ps-layer-row button { min-width: 0; min-height: 37px; padding: 3px; font-size: .8rem; line-height: 1.2; }

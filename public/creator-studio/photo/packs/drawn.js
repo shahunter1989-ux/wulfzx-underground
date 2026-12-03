@@ -67,6 +67,7 @@ const hud = ['Health', 'Mana', 'Energy', 'Stamina', 'Experience', 'Level', 'Ques
   })));
 const frames = frameStyles.map(([name, variant, fill, stroke, subcategory, weight]) => ({
   id:name.toLowerCase().replaceAll(' ','-'),name,category:'Frames',subcategory,
+  style:subcategory === 'Comic Frames' ? 'Comic ink' : subcategory === 'Decorative' || subcategory === 'Print & Film' ? 'Vintage' : variant === 'pixel' ? 'Pixel' : 'Studio',
   tags:[name,subcategory,variant,'frame','border'],format:'procedural canvas',license:'Original WZXU artwork',
   props:{kind:'frame',variant,fill,stroke,weight,fullCanvas:true}
 }));

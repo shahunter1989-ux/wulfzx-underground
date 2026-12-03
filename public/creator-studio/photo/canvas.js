@@ -2,6 +2,7 @@ import { fonts } from '../font-picker.js';
 import { clamp } from './project.js';
 import { drawFrame } from './frames.js';
 import { drawGraphic } from './graphics.js';
+import { drawBusinessArt } from './business-art.js';
 import { drawCollectionArt } from './collection-art.js';
 import { selectionBounds } from './layers.js';
 
@@ -208,8 +209,79 @@ function drawShape(ctx, item) {
   outline(ctx, item);
 }
 
+const businessLabels = new Set(['plaque','ticket','lower-third','deco-label','leaf-label','slash-banner']);
+
+function drawBusinessLabel(ctx, item) {
+  const {w,h,variant,stroke,weight} = item;
+  const corner = Math.min(w,h)*.16;
+  ctx.beginPath();
+  if (variant === 'ticket') {
+    ctx.moveTo(0,0);
+    ctx.lineTo(w,0);
+    ctx.lineTo(w,h/2-corner);
+    ctx.arc(w,h/2,corner,-Math.PI/2,Math.PI/2,true);
+    ctx.lineTo(w,h);
+    ctx.lineTo(0,h);
+    ctx.lineTo(0,h/2+corner);
+    ctx.arc(0,h/2,corner,Math.PI/2,-Math.PI/2,true);
+    ctx.closePath();
+  } else if (variant === 'slash-banner' || variant === 'deco-label') {
+    const inset = Math.min(w*.12,h*.54);
+    if (variant === 'slash-banner') {
+      ctx.moveTo(inset,0);
+      ctx.lineTo(w,0);
+      ctx.lineTo(w-inset,h);
+      ctx.lineTo(0,h);
+    } else {
+      ctx.moveTo(inset,0);
+      ctx.lineTo(w-inset,0);
+      ctx.lineTo(w,h/2);
+      ctx.lineTo(w-inset,h);
+      ctx.lineTo(inset,h);
+      ctx.lineTo(0,h/2);
+    }
+    ctx.closePath();
+  } else {
+    const radius = variant === 'leaf-label' ? [corner*2,corner*.4] : variant === 'plaque' ? corner : corner*.38;
+    ctx.roundRect(0,0,w,h,radius);
+  }
+  ctx.lineJoin = 'round';
+  outline(ctx,item);
+  ctx.strokeStyle = stroke;
+  const accent = Math.min(w,h)*.13;
+  if (variant === 'plaque') {
+    ctx.beginPath();
+    ctx.roundRect(accent,accent,w-accent*2,h-accent*2,corner*.62);
+    ctx.lineWidth = Math.max(1,weight*.55);
+    ctx.stroke();
+  } else if (variant === 'lower-third') {
+    ctx.fillStyle = stroke;
+    ctx.fillRect(w*.035,h*.22,Math.min(w*.055,Math.max(2,weight)),h*.56);
+  } else if (variant === 'deco-label') {
+    ctx.lineWidth = Math.max(1,weight*.5);
+    for (const y of [h*.16,h*.84]) {
+      ctx.beginPath();
+      ctx.moveTo(w*.18,y);
+      ctx.lineTo(w*.82,y);
+      ctx.stroke();
+    }
+  } else if (variant === 'leaf-label') {
+    ctx.fillStyle = stroke;
+    for (const x of [w*.07,w*.93]) {
+      ctx.beginPath();
+      ctx.ellipse(x,h*.5,w*.027,h*.095,x < w/2 ? -.65 : .65,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  drawText(ctx,{...item,size:Math.min(item.size,h*.47),wrap:false},Math.max(w*.1,accent));
+}
+
 function drawBubble(ctx, item) {
   const { w, h, variant } = item;
+  if (businessLabels.has(variant)) {
+    drawBusinessLabel(ctx,item);
+    return;
+  }
   const tail = item.tail === 'none' || ['box','burst','caption','pixel'].includes(variant) ? 0 : h * .23;
   const body = h-tail;
   const left = item.tail !== 'right';
@@ -269,6 +341,10 @@ function drawBubble(ctx, item) {
 }
 
 function drawEffect(ctx, item) {
+  if (item.variant?.startsWith('business-')) {
+    drawBusinessArt(ctx,item,true);
+    return;
+  }
   const { w, h } = item;
   ctx.fillStyle = item.fill;
   if (item.variant === 'prism') {
@@ -458,13 +534,31 @@ function drawLayer(ctx, item, image, scratch) {
   ctx.restore();
 }
 
-export function render(canvas, project, images, { width, height, selected, selectionIds, guides, transparent = false, scratch } = {}) {
+export function exportPlacement(project,width,height,fit) {
+  const scale = (fit === 'crop' ? Math.max : Math.min)(width/project.width,height/project.height);
+  return {scale,x:(width-project.width*scale)/2,y:(height-project.height*scale)/2};
+}
+
+export function render(canvas, project, images, { width, height, selected, selectionIds, guides, transparent = false, scratch, exportFit } = {}) {
   if (canvas.width !== width) canvas.width = width;
   if (canvas.height !== height) canvas.height = height;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, width, height);
   ctx.save();
-  ctx.scale(width / project.width, height / project.height);
+  if (exportFit) {
+    if (!transparent) {
+      ctx.fillStyle = project.background;
+      ctx.fillRect(0,0,width,height);
+    }
+    const {scale,x,y} = exportPlacement(project,width,height,exportFit);
+    ctx.translate(x,y);
+    ctx.scale(scale,scale);
+    ctx.beginPath();
+    ctx.rect(0,0,project.width,project.height);
+    ctx.clip();
+  } else {
+    ctx.scale(width / project.width, height / project.height);
+  }
   if (!transparent) {
     ctx.fillStyle = project.background;
     ctx.fillRect(0, 0, project.width, project.height);

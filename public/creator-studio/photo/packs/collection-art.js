@@ -99,7 +99,7 @@ const subjects = [
 ].map(([name,variant,...details]) => sticker(variant,name,...details));
 
 const comicFrames = frameStyles.filter(style => style[4] === 'Comic Frames').map(([name,variant,fill,stroke,subcategory,weight]) => ({
-  id:'studio-comics-'+variant,name:name+' overlay',category:'Comics',subcategory,
+  id:'studio-comics-'+variant,name:name+' overlay',category:'Comics',subcategory,style:'Comic ink',
   tags:['comic','manga','comic book','panel','frame','gutter',variant],format:'procedural canvas',license:'Original WZXU artwork',
   props:{kind:'frame',variant,fill,stroke,weight,fullCanvas:true}
 }));

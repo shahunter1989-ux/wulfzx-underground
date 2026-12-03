@@ -22,6 +22,10 @@ export const frameStyles = [
   ['Pulp impact frame','comic-impact','#341e32','#ff914f','Comic Frames',34],
   ['Pop-art dot border','comic-halftone','#1d2342','#ff73b9','Comic Frames',34],
   ['Graphic novel double rule','comic-novel','#1d2238','#ede2cb','Comic Frames',16],
+  ['Offset press panels','comic-offset','#27233f','#ffe3a3','Comic Frames',24],
+  ['Speedline cover','comic-speedline','#28213b','#ffad7d','Comic Frames',24],
+  ['Manga motion','comic-motion','#22223a','#fff4df','Action overlays',26],
+  ['Pop-art inset panels','comic-pop-panels','#282142','#ff95b8','Action overlays',27],
   ['Arcade cabinet frame','arcade-cabinet','#281a4d','#6fefef','Digital',38],
   ['Broadcast safe frame','broadcast-guide','#ecf8ff','#fa6d86','Digital',25]
 ];
@@ -163,6 +167,44 @@ function drawComicFrame(ctx,w,h,t,primary,detail,variant) {
   } else if (variant === 'comic-novel') {
     ring(ctx,w,h,t*1.7,t*.15,primary);
     divider([[0,h*.53],[w,h*.53]]);
+  } else if (variant === 'comic-offset') {
+    divider([[0,h*.32],[w*.64,h*.32],[w*.64,h*.42],[w,h*.42]]);
+    divider([[0,h*.73],[w*.34,h*.73],[w*.34,h]]);
+  } else if (variant === 'comic-speedline') {
+    for (const [x,y,dx,dy] of [[0,0,1,1],[w,0,-1,1],[0,h,1,-1],[w,h,-1,-1]]) {
+      for (let i=1; i<=6; i++) {
+        const endX = x + dx*t*(2.8 + i*.53);
+        const endY = y + dy*t*(6.4 - i*.53);
+        qLine(ctx,detail,t*(i%2 ? .13 : .22),[[x+dx*t*1.25,y+dy*t*(2+i*.95)],[endX,endY]]);
+      }
+    }
+  } else if (variant === 'comic-motion') {
+    for (let i=0; i<32; i++) {
+      const a = i*Math.PI/16;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const edge = Math.min(dx === 0 ? Infinity : w*.48/Math.abs(dx), dy === 0 ? Infinity : h*.48/Math.abs(dy));
+      const start = .65 + (i%4)*.07;
+      qLine(ctx,detail,t*(i%3 ? .11 : .27),[[w/2+dx*edge*start,h/2+dy*edge*start],[w/2+dx*edge,h/2+dy*edge]]);
+    }
+  } else if (variant === 'comic-pop-panels') {
+    for (const [x,y,dx,dy] of [[t*2,t*2,1,1],[w-t*2,h-t*2,-1,-1]]) {
+      const panelW = w*.28, panelH = h*.23;
+      const left = dx === 1 ? x : x-panelW, top = dy === 1 ? y : y-panelH;
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = t*.65;
+      ctx.strokeRect(left,top,panelW,panelH);
+      ctx.strokeStyle = detail;
+      ctx.lineWidth = t*.15;
+      ctx.strokeRect(left,top,panelW,panelH);
+      for (let row=1; row<=3; row++) {
+        for (let col=1; col<=4; col++) {
+          ctx.beginPath();
+          ctx.arc(x+dx*t*col*.65,y+dy*t*row*.65,t*.12,0,Math.PI*2);
+          ctx.fillStyle = detail;
+          ctx.fill();
+        }
+      }
+    }
   } else if (variant === 'comic-halftone') {
     for (const [length,depth,swap] of [[w,h,false],[h,w,true]]) {
       const stride = Math.max(t*.58,length/100);

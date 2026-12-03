@@ -1,6 +1,6 @@
 import { fonts } from '../font-picker.js';
 import { blank, clamp, download, history, layer, maxSide, readPhoto, recovery, updateRecovery, validate } from './project.js';
-import { angleFromDrag, localPoint, render, resizeFromCorner, rotationHandle } from './canvas.js';
+import { angleFromDrag, exportPlacement, localPoint, render, resizeFromCorner, rotationHandle } from './canvas.js';
 import { alignLayers, moveLayer, reorderLayer, reusableLayer, snapMovement } from './layers.js';
 import { mountLayerStack } from './layer-stack.js';
 import { categories, findAssets } from './catalog.js';
@@ -36,7 +36,9 @@ const propertyDefaults = {
 const photoFits = [['contain','Show full photo'],['cover','Fill frame (centered by default)'],['top','Fill frame from top']];
 const bubbleShapes = [['speech','Rounded speech'],['oval','Manga oval'],['thought','Thought cloud'],
   ['cloud','Scalloped cloud'],['whisper','Whisper'],['burst','Shout'],['box','Narration box'],
-  ['pixel','Arcade pixels'],['caption','Angular caption']];
+  ['pixel','Arcade pixels'],['caption','Angular caption'],
+  ['plaque','Double-border plaque'],['ticket','Notched ticket'],['lower-third','Accent strip'],
+  ['deco-label','Deco lozenge'],['leaf-label','Leaf label'],['slash-banner','Slanted banner']];
 const hudStyles = [['panel-status','Status card'],['panel-segments','Segmented meter'],['panel-score','Arcade score'],['panel-banner','Alert banner']];
 const drawnAssetKinds = new Set(['bubble','frame','shape','effect','hud']);
 const defaultBrand = {wordmark:'WZXU76.PRO',colors:['#192238','#9ff1cb','#b08bf3'],styles:[]};
@@ -82,32 +84,44 @@ export async function mountPhotoStudio(panel) {
   panel.innerHTML = `
     <div class="intro"><h1>WZXU Creator Studio<span>.</span></h1><p>Creativity for Everyone.</p><p>No experience required. Just imagination.</p></div>
     <div class="ps-toolbar workspace">
-      ${actions([upload('photo','Upload photo'),button('undo','Undo'),button('redo','Redo'),button('reset','Reset canvas'),button('preview','Preview'),button('save','Save Photo'),
+      ${actions([upload('photo','Upload photo'),button('undo','Undo'),button('redo','Redo'),button('reset','Reset canvas'),button('preview','Preview'),button('export','Export image'),button('backup','Save editable project'),
         field('Language','<select id="ps-language"><option value="en">English</option><option value="es">Español</option></select>'),button('contrast','High contrast')])}
-      ${details('Project & export options',
-        actions([button('new','New project'),button('backup','Download project'),button('checkpoint','Save locally'),button('restore','Restore saved project'),
+      ${details('Project options',
+        actions([button('new','New project'),button('checkpoint','Save locally'),button('restore','Restore saved project'),
           field('Open project backup','<input id="ps-open" type="file" accept=".json,application/json">')]) +
         '<div class="ps-fields">' +
         field('Saved project','<select id="ps-saved-slot"><option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3">Slot 3</option></select>') +
         field('Canvas preset','<select id="ps-canvas-preset"><option value="">Custom</option>' + exportPresets + '</select>') +
         input('width','Canvas width',1080) + input('height','Canvas height',1080) +
-        field('Canvas color','<input type="color" id="ps-background">') + button('dimensions','Apply canvas size') +
-        field('File type','<select id="ps-format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select>') +
+        field('Canvas color','<input type="color" id="ps-background">') + button('dimensions','Apply canvas size') + '</div>')}
+    </div>
+    <dialog id="ps-export-dialog" class="ps-export-dialog" aria-labelledby="ps-export-title">
+      <h2 id="ps-export-title">Export image</h2>
+      <div class="ps-fields">
+        ${field('File type','<select id="ps-format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select>') +
         field('Quality (%)','<input id="ps-quality" type="number" min="1" max="100" value="92">') +
         field('Output size','<select id="ps-output"><option value="">Canvas size</option><option value="original">Original photo resolution</option><option value="custom">Custom dimensions</option>' + exportPresets + '</select>') +
         '<div id="ps-custom-output" class="ps-fields" hidden>' + input('export-w','Output width',1080) + input('export-h','Output height',1080) + '</div>' +
-        field('Transparent background','<input type="checkbox" id="ps-transparent">') + '</div>')}
-    </div>
+        field('Image fit','<select id="ps-export-fit"><option value="fit">Fit entire design</option><option value="crop">Crop to fill</option></select>') +
+        field('Transparent background','<input type="checkbox" id="ps-transparent">')}
+      </div>
+      <p class="hint" id="ps-export-size" aria-live="polite"></p>
+      <canvas id="ps-export-preview" role="img" aria-label="Export preview"></canvas>
+      ${actions([button('save','Download image'),button('close-export','Close')])}
+    </dialog>
     <div class="ps-layout">
       <section class="controls ps-library" aria-label="Creative library">
         <details id="ps-library" open><summary>Add to your photo</summary>
           ${actions([button('text','Add text'),upload('custom','Add image layer')])}
           ${field('Search assets','<input id="ps-search" type="search" placeholder="Try stars or speech">')}
+          ${field('Search scope','<select id="ps-search-scope"><option value="collection">This collection</option><option value="all">All collections</option></select>')}
           ${field('Collection','<select id="ps-category">' + ['Featured','My assets','Favorites','Recent',...categories].map(item => '<option>' + item + '</option>').join('') + '</select>')}
           ${field('Preview size','<select id="ps-preview-size"><option value="grid">Grid</option><option value="large">Large previews</option></select>')}
           <div id="ps-subcategory-wrap" hidden>${field('Subcategory','<select id="ps-subcategory"></select>')}</div>
+          ${field('Asset style','<select id="ps-asset-style"></select>')}
           <p class="hint ps-asset-count" id="ps-asset-count"></p>
           <div class="ps-assets" id="ps-assets"></div>${button('more-assets','Show more')}
+          <p class="hint"><a href="./photo/open-art/credits.html">Open artwork credits</a></p>
         </details>
         ${details('Brand kit',
           '<div class="ps-brand">' +
@@ -502,13 +516,16 @@ export async function mountPhotoStudio(panel) {
     const version = ++browserVersion;
     const category = get('category').value;
     const query = get('search').value;
+    const scope = get('search-scope').value;
     const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
     const own = personalAssets
       .filter(asset=>words.every(word=>asset.name.toLowerCase().includes(word)))
       .map(asset=>({...asset,subcategory:'Saved assets',personal:true}));
-    let list = category === 'My assets' ? own : await findAssets(category,query,favorites,recent);
-    if (words.length && category !== 'My assets') list = [...own,...list];
+    const globalSearch = words.length > 0 && scope === 'all';
+    let list = category === 'My assets' && !globalSearch ? own : await findAssets(category,query,favorites,recent,{scope});
+    if (globalSearch) list = [...own,...list];
     if (version !== browserVersion) return;
+    get('assets').classList.toggle('ps-assets-business',category === 'Business' && !words.length);
     const subcategories = [...new Set(list.map(item => item.subcategory).filter(Boolean))];
     const subcategory = get('subcategory');
     const previous = reset ? '' : subcategory.value;
@@ -516,6 +533,13 @@ export async function mountPhotoStudio(panel) {
     subcategory.replaceChildren(new Option(t('All subcategories'),''),...subcategories.map(name => new Option(name,name)));
     subcategory.value = subcategories.includes(previous) ? previous : '';
     if (!get('subcategory-wrap').hidden && subcategory.value) list = list.filter(item => item.subcategory === subcategory.value);
+    const style = get('asset-style');
+    const previousStyle = style.value;
+    const styles = [...new Set(list.map(item => item.style).filter(Boolean))].sort();
+    style.replaceChildren(new Option(t('All styles'),''),...styles.map(name => new Option(t(name),name)));
+    style.value = styles.includes(previousStyle) ? previousStyle : '';
+    style.disabled = !styles.length;
+    if (style.value) list = list.filter(item => item.style === style.value);
     get('asset-count').textContent = list.length ? list.length + ' ' + t(list.length === 1 ? 'asset' : 'assets') : '';
     get('more-assets').hidden = list.length <= assetLimit;
     get('assets').replaceChildren();
@@ -898,8 +922,10 @@ export async function mountPhotoStudio(panel) {
     paint();
   });
   on('search','input',() => updateAssets(true));
-  on('category','change',() => { get('search').value=''; updateAssets(true); });
+  on('category','change',() => updateAssets(true));
+  on('search-scope','change',() => updateAssets(true));
   on('subcategory','change',() => { assetLimit = 36; updateAssets(); });
+  on('asset-style','change',() => { assetLimit = 36; updateAssets(); });
   on('more-assets','click',() => { assetLimit+=36; updateAssets(); });
   on('canvas-preset','change', event => {
     if (!event.target.value) return;
@@ -919,8 +945,6 @@ export async function mountPhotoStudio(panel) {
     commit({...state,width,height,layers});
   }));
   on('background','change',event => commit({...stack.current,background:event.target.value}));
-  on('output','change',event => { get('custom-output').hidden = event.target.value !== 'custom'; });
-  on('format','change',event => { get('transparent').disabled = event.target.value === 'image/jpeg'; });
   on('reset','click',() => {
     if (!confirm(t('Clear all layers and restore the default canvas? You can undo this.'))) return;
     selected = undefined;
@@ -977,28 +1001,59 @@ export async function mountPhotoStudio(panel) {
     commit(state);
     announce('Project opened.');
   }));
+  function exportSettings(state) {
+    const option = get('output').value;
+    const original = state.layers.find(item => item.kind === 'image' && item.src);
+    let [width,height] = [state.width,state.height];
+    if (option === 'custom') [width,height] = [dimension('export-w'),dimension('export-h')];
+    else if (option === 'original' && original && images.has(original.src)) {
+      const image = images.get(original.src);
+      const scale = Math.min(image.width/state.width,image.height/state.height);
+      [width,height] = [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
+    } else if (option.includes(',')) [width,height] = option.split(',').map(Number);
+    const format = get('format').value;
+    return {width,height,format,exportFit:get('export-fit').value,
+      transparent:format !== 'image/jpeg' && get('transparent').checked};
+  }
+
+  const exportDialog = get('export-dialog');
+  function paintExportPreview() {
+    const state = active(), settings = exportSettings(state);
+    get('custom-output').hidden = get('output').value !== 'custom';
+    get('transparent').disabled = settings.format === 'image/jpeg';
+    const {width,height,exportFit} = settings;
+    const {x,y} = exportPlacement(state,width,height,exportFit);
+    const note = Math.abs(x) < .5 && Math.abs(y) < .5 ? '' : ' · ' +
+      t(exportFit === 'crop' ? 'Edges will be cropped' : 'Full design with padding');
+    get('export-size').textContent = width + ' × ' + height + ' px' + note;
+    const scale = Math.min(1,440/width,370/height);
+    render(get('export-preview'),state,images,{...settings,width:Math.max(1,Math.round(width*scale)),
+      height:Math.max(1,Math.round(height*scale)),scratch});
+  }
+  on('export','click',run(async () => {
+    if (!exportDialog.open) exportDialog.showModal();
+    paintExportPreview();
+    await prepare(active());
+    if (exportDialog.open) paintExportPreview();
+  }));
+  on('close-export','click',() => exportDialog.close());
+  for (const id of ['output','format','export-fit','transparent','export-w','export-h']) {
+    on(id,'input',paintExportPreview);
+  }
   on('save','click',run(async () => {
     get('save').disabled = true;
     try {
       const state = active();
       await prepare(state);
-      const option = get('output').value, original = state.layers.find(item => item.kind === 'image' && item.src);
-      let [width,height] = [state.width,state.height];
-      if (option === 'custom') [width,height] = [dimension('export-w'),dimension('export-h')];
-      else if (option === 'original' && original) {
-        const image = images.get(original.src);
-        const scale = Math.min(image.width/state.width,image.height/state.height);
-        [width,height] = [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
-      } else if (option.includes(',')) [width,height] = option.split(',').map(Number);
-      const format = get('format').value;
+      const settings = exportSettings(state);
+      const {format} = settings;
       const output = document.createElement('canvas');
-      render(output,state,images,{
-        width,height,transparent:format !== 'image/jpeg' && get('transparent').checked,scratch:document.createElement('canvas')
-      });
+      render(output,state,images,{...settings,scratch:document.createElement('canvas')});
       const quality = clamp(get('quality').valueAsNumber || 92,1,100)/100;
       const blob = await new Promise(resolve => output.toBlob(resolve,format,quality));
       if (!blob || blob.type !== format) throw new Error('This browser could not save that format. Try PNG.');
       download(blob,'wzxu-' + slot + '.' + format.split('/')[1].replace('jpeg','jpg'));
+      exportDialog.close();
       announce('Photo saved.');
     } finally { get('save').disabled = false; }
   }));

@@ -530,7 +530,7 @@ export async function mountPhotoStudio(panel) {
     const subcategory = get('subcategory');
     const previous = reset ? '' : subcategory.value;
     get('subcategory-wrap').hidden = subcategories.length < 2 || !categories.includes(get('category').value) || Boolean(get('search').value);
-    subcategory.replaceChildren(new Option(t('All subcategories'),''),...subcategories.map(name => new Option(name,name)));
+    subcategory.replaceChildren(new Option(t('All subcategories'),''),...subcategories.map(name => new Option(t(name),name)));
     subcategory.value = subcategories.includes(previous) ? previous : '';
     if (!get('subcategory-wrap').hidden && subcategory.value) list = list.filter(item => item.subcategory === subcategory.value);
     const style = get('asset-style');

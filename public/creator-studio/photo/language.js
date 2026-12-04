@@ -82,7 +82,10 @@ const spanish = {
   'Reusable asset saved.':'Recurso reutilizable guardado.','Name':'Nombre','Cancel':'Cancelar','Save':'Guardar',
   'Layer name':'Nombre de la capa','Group name':'Nombre del grupo','Name this reusable asset':'Nombra este recurso reutilizable',
   'Name this text style':'Nombra este estilo de texto',
-  'Social Media':'Redes sociales','Official brand guidelines':'Guía oficial de marca'
+  'Social Media':'Redes sociales','Official brand guidelines':'Guía oficial de marca',
+  'Video & Streaming':'Video y streaming','Social Networks':'Redes sociales','Communities & Messaging':'Comunidades y mensajería',
+  'Professional':'Profesional','Creator Support':'Apoyo a creadores','Publishing & Podcasts':'Publicaciones y pódcast',
+  'Creator Subscriptions':'Suscripciones a creadores'
 };
 
 export function photoLanguage() {

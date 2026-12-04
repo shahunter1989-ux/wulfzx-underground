@@ -1,4 +1,4 @@
-import { fonts } from '../font-picker.js';
+import { mountFontPicker } from '../font-picker.js';
 import { blank, clamp, download, history, layer, maxSide, readPhoto, recovery, updateRecovery, validate } from './project.js';
 import { angleFromDrag, exportPlacement, localPoint, render, resizeFromCorner, rotationHandle } from './canvas.js';
 import { alignLayers, moveLayer, reorderLayer, reusableLayer, snapMovement } from './layers.js';
@@ -369,7 +369,8 @@ export async function mountPhotoStudio(panel) {
         number('saturation','Saturation (%)',0,300) + number('gray','Grayscale (%)',0,100) +
         number('sepia','Sepia (%)',0,100) + number('vignette','Vignette (%)',0,100) + '</div>');
     container.innerHTML = (text ? field(item.kind === 'sticker' ? 'Symbol' : 'Text','<textarea data-prop="text" maxlength="2000" rows="2"></textarea>') +
-      (item.kind === 'sticker' ? '' : '<div class="ps-fields">' + number('size','Text size',6,500) + swatch('ink','Text color') + '</div>') : '') +
+      (item.kind === 'sticker' ? '' : '<div class="ps-fields">' + number('size','Text size',6,500) + swatch('ink','Text color') + '</div>') +
+      '<div id="ps-layer-font"></div>' : '') +
       (item.kind === 'image' && !mark ? photoControls : '') +
       (mark ? '<p class="hint"><a class="ps-brand-guide" target="_blank" rel="noopener noreferrer"></a></p>' : '') +
       (colorable ? swatch('fill',item.kind === 'frame' ? 'Frame color' : 'Fill color') : '') +
@@ -395,12 +396,16 @@ export async function mountPhotoStudio(panel) {
           picker('blend','Blend mode',[['source-over','Normal'],['multiply','Multiply'],['screen','Screen'],['overlay','Overlay']])) +
         (['shape','hud','text'].includes(item.kind) ? number('weight','Border / outline width',0,100) +
           (item.kind === 'hud' ? '' : swatch('stroke','Outline color')) : '') +
-        (text ? picker('font','Font',Object.entries(fonts).map(([id,font]) => [id,font.label])) +
-          picker('align','Alignment',[['left','Left'],['center','Center'],['right','Right']]) +
+        (text ? picker('align','Alignment',[['left','Left'],['center','Center'],['right','Right']]) +
           number('spacing','Letter spacing',-5,40,.5) + number('leading','Line spacing',.7,3,.05) +
           check('bold','Bold') + check('italic','Italic') + check('outline','Text outline') + check('shadow','Shadow') : '') +
         '</div>' + actions([button('lower','Move back'),button('raise','Move forward')]));
     localize(container,language);
+    if (text) {
+      mountFontPicker(get('layer-font'),t('Font'),run(key => {
+        if (selection()?.font !== key) commit(replace({font:key}),false);
+      }),item.font ?? 'sans');
+    }
     if (mark) {
       const link=container.querySelector('.ps-brand-guide');
       link.href=mark.guidelines;

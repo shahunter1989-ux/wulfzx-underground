@@ -177,7 +177,7 @@ test('curated collections cover each subject and expose editable original varian
 test('social marks have local PNGs and previews, search aliases, and uncropped image placement', async () => {
   const marks=await findAssets('Social Media','',[],[]);
   const editor=new URL('../public/creator-studio/photo/editor.js',import.meta.url);
-  assert.equal(marks.length,12);
+  assert.equal(marks.length,28);
   for (const mark of marks) {
     const original=await readFile(new URL(mark.source,editor));
     assert.equal(original.subarray(1,4).toString(),'PNG');

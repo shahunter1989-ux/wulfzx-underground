@@ -69,3 +69,10 @@ dialog{width:min(900px,94vw);max-height:90dvh;overflow:auto;background:var(--pan
 .ad-gallery figcaption{padding-top:10px;font-weight:700}
 .ad-gallery [data-use]{margin-left:auto;border-color:var(--cyan)}
 #ad-browse-samples{margin-bottom:12px}
+
+.studio-font-dialog{box-sizing:border-box}
+.studio-font-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:8px}
+.studio-font-options button{display:grid;align-content:center;gap:5px;text-align:left;min-height:74px;padding:9px 10px}
+.studio-font-name{font-size:.78rem;font-weight:700}
+.studio-font-sample{font-size:1.3rem;line-height:1.35;font-weight:400}
+#ps-layer-font .studio-font-trigger{margin-block:4px 10px}

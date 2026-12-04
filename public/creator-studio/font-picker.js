@@ -57,8 +57,15 @@ export function mountFontPicker(container,label,onSelect,initial='sans') {
  const buttons=Object.entries(fonts).map(([key,font])=>{
   const button=document.createElement('button');
   button.type='button';
-  button.textContent=font.label;
-  button.style.fontFamily=font.family;
+  const name=document.createElement('span');
+  name.className='studio-font-name';
+  name.textContent=font.label;
+  const sample=document.createElement('span');
+  sample.className='studio-font-sample';
+  sample.setAttribute('aria-hidden','true');
+  sample.textContent='Aa Bb 123';
+  sample.style.fontFamily=font.family;
+  button.append(name,sample);
   button.addEventListener('click',()=>{
    select(key);
    menu.close();
@@ -68,6 +75,7 @@ export function mountFontPicker(container,label,onSelect,initial='sans') {
   return [key,button];
  });
  function select(key) {
+  if (!Object.hasOwn(fonts,key)) key='sans';
   const font=fonts[key];
   current.textContent=font.label;
   current.style.fontFamily=font.family;

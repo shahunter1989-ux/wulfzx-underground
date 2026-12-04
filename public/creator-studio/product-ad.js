@@ -4,6 +4,7 @@ import {amazonImageSize,amazonTemplates,drawAmazonImage} from './product-ad-amaz
 import {nudgeProductPhoto,productPhotoPlacement} from './product-ad-photo.js';
 import {drawMarketplaceImage,marketplaceSize,marketplaceTemplates} from './product-ad-marketplace.js';
 import {download as saveFile} from './photo/project.js';
+import {mountProductAdGallery} from './product-ad-gallery.js';
 
 const formatSizes = {square:[1080,1080],portrait:[1080,1350],story:[1080,1920]};
 const photoTypes = ['image/png','image/jpeg','image/webp'];
@@ -31,6 +32,7 @@ export function mountProductAd(panel) {
   <section class="controls" aria-label="Ad settings">
    <label>Ad template<select id="ad-template" aria-describedby="ad-template-info"><option value="classic">Classic product ad</option><optgroup id="ad-shop-templates" label="TikTok Shop–style"></optgroup><optgroup id="ad-amazon-templates" label="Amazon listing images"></optgroup><optgroup id="ad-marketplace-templates" label="Facebook Marketplace"></optgroup></select></label>
    <p id="ad-template-info" class="hint">A flexible layout for a product post or story.</p>
+   <button type="button" id="ad-browse-samples" aria-haspopup="dialog">Browse sample ads</button>
    <label>Add product photos (up to 2)<input id="ad-photos" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
    <p id="ad-photo-status" class="hint" role="status">Add photos one at a time or together.</p>
    <div id="ad-framing" hidden>
@@ -91,6 +93,11 @@ export function mountProductAd(panel) {
  for(const [group,entries] of [['shop',shopTemplates],['amazon',amazonTemplates],['marketplace',marketplaceTemplates]]){
   get(group+'-templates').append(...Object.entries(entries).map(([key,preset])=>new Option(preset.label,key)));
  }
+ mountProductAdGallery(get('browse-samples'),get('template'),[
+  ['TikTok Shop',shopTemplates],
+  ['Amazon',amazonTemplates],
+  ['Facebook Marketplace',marketplaceTemplates]
+ ]);
  const canvas=panel.querySelector('canvas'), download=get('download');
  const photos=[];
  const photoFrames=[];

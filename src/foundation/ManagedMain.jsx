@@ -120,6 +120,15 @@ function projectCategory(value) {
   return /^(business tools?|shipping label tool|private qr utility)$/i.test(category)
     ? "Business tools" : category;
 }
+const officeProject = {
+  category: "Apps & Tools",
+  title: "WZXU Office",
+  description: "View files, create editable documents, and print or download Word templates.",
+  image: `${import.meta.env.BASE_URL}assets/office-icon.svg`,
+  imageAlt: "",
+  href: `${import.meta.env.BASE_URL}office/`,
+  buttonLabel: "Open Office",
+};
 function Projects({ content, all = false }) {
   const [category, setCategory] = React.useState("All");
   const projects = content.projects.filter(
@@ -180,6 +189,9 @@ function Projects({ content, all = false }) {
               buttonLabel: "Open speed test",
             }} />
           </div>
+          <div className="wf-office-project">
+            <ProjectCard item={officeProject} />
+          </div>
         </div>
       </section>
       <section className="wf-future-tools" aria-labelledby="future-tools-title">
@@ -187,15 +199,7 @@ function Projects({ content, all = false }) {
           <h2 id="future-tools-title">Future Projects 2</h2>
         </div>
         <div className="wf-project-grid">
-          <ProjectCard item={{
-            category: "Apps & Tools",
-            title: "WZXU Office",
-            description: "View files, create editable documents, and print or download Word templates.",
-            image: `${import.meta.env.BASE_URL}assets/office-icon.svg`,
-            imageAlt: "",
-            href: `${import.meta.env.BASE_URL}office/`,
-            buttonLabel: "Open Office",
-          }} />
+          <ProjectCard item={officeProject} />
           <ProjectCard item={{
             category: "Creative Tools",
             title: "WZXU Creator Studio",

@@ -268,9 +268,9 @@
   display: block;
   background: #080e16;
 }
-.wf-network-project { margin-top: 12px; }
+.wf-network-project, .wf-office-project { margin-top: 12px; }
 .wf-future-tools { margin-top: 30px; }
-.wf-future-tools .wf-project img { object-fit: contain; padding: 24px; background: var(--wf-bg); }
+.wf-future-tools .wf-project img, .wf-office-project .wf-project img { object-fit: contain; padding: 24px; background: var(--wf-bg); }
 .wf-network-project .wf-project img {
   box-sizing: border-box;
   padding: 28px;

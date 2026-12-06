@@ -1,15 +1,22 @@
-/* Isolated foundation design system. Never target the link hub or global tokens. */
+/* Shared main-site and Office template tokens. */
 .wf-site,
 .wf-admin,
-.wf-confirm {
+.wf-confirm,
+.office-page {
   --wf-bg: #0b1018;
   --wf-panel: #111b28;
   --wf-line: #26364a;
   --wf-accent: #329bff;
   --wf-muted: #a4b3c6;
-  color: #f2f6fc;
+  --wf-text: #f2f6fc;
+  --wf-font: Inter, "Segoe UI", Arial, sans-serif;
+}
+.wf-site,
+.wf-admin,
+.wf-confirm {
+  color: var(--wf-text);
   background: var(--wf-bg);
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: var(--wf-font);
   font-size: 16px;
   line-height: 1.6;
   letter-spacing: 0;
@@ -262,6 +269,8 @@
   background: #080e16;
 }
 .wf-network-project { margin-top: 12px; }
+.wf-future-tools { margin-top: 30px; }
+.wf-future-tools .wf-project img { object-fit: contain; padding: 24px; background: var(--wf-bg); }
 .wf-network-project .wf-project img {
   box-sizing: border-box;
   padding: 28px;
@@ -1393,6 +1402,7 @@
 .wf-pipboy-options article { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; border: 1px solid #34506b; border-radius: 12px; background: #101b28; }
 .wf-pipboy-options h3 { margin-top: 0; }
 .wf-pipboy-options .wf-button { margin-top: auto; }
+.wf-tool-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .wf-header .wf-studio-cta {
   display: inline-flex;
   align-items: center;
@@ -1411,7 +1421,9 @@
 }
 .wf-header .wf-studio-cta:hover { background: #b3fffc; color: #102127; }
 .wf-header .wf-studio-cta:focus-visible { outline: 2px solid #e6fffe; outline-offset: 4px; }
+.wf-header .wf-office-cta { border-color: #5794cf; background: #162d45; color: #deeeff; }
+.wf-header .wf-office-cta:hover { background: #254b70; color: #fff; }
 @media (max-width: 760px) {
-  .wf-header .wf-studio-cta { order: 1; flex-basis: 100%; }
+  .wf-header .wf-tool-links { order: 1; flex-basis: 100%; justify-content: flex-start; }
   .wf-header nav { order: 2; }
 }

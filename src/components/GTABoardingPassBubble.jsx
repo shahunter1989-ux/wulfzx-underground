@@ -11,6 +11,11 @@ export default function GTABoardingPassBubble({ paused = false }) {
     <div className={styles.space}>
       <nav className={styles.shortcuts} aria-label="Featured shortcuts">
         <CreatorStudioShortcut paused={paused} />
+        <a className={`${styles.bubble} ${styles.office}`} href={`${import.meta.env.BASE_URL}office/`}
+          aria-label="WZXU Office" data-paused={paused}>
+          <img src={`${import.meta.env.BASE_URL}assets/office-icon.svg`} width="55" height="55" alt="" />
+          <span>OFFICE</span>
+        </a>
         <ResidentRegistrationBubble paused={paused} />
         {GTA_BOARDING_PASS_BUBBLE_ENABLED && <a className={styles.bubble} href={`${import.meta.env.BASE_URL}gta-vi-boarding-pass/`}
           aria-label="GTA VI Boarding Pass — create your boarding pass" data-paused={paused}>

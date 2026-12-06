@@ -10,6 +10,7 @@ import ArcadePage from './ArcadePage'
 import { links as sharedLinks } from './content'
 import PrivacyPolicyPage from './PrivacyPolicyPage'
 import SellerInventoryPrivacyPage from './SellerInventoryPrivacyPage'
+const OfficePage = React.lazy(() => import('./OfficePage'))
 
 const assetPath = (filename) => `${import.meta.env.BASE_URL}assets/${filename}`
 const snesHistoryHref = 'https://snes-deploy.vercel.app/'
@@ -148,6 +149,16 @@ const links = [
     accent: 'silver',
     image: assetPath('wzxu76-guide-hub-icon.webp'),
     imageAlt: 'WZXU76 Fallout 76 guide flag artwork',
+  },
+  {
+    id: 'office-tools',
+    category: 'Apps & Tools',
+    title: 'WZXU Office',
+    description: 'View files and create editable documents in your browser.',
+    href: `${import.meta.env.BASE_URL}office/`,
+    accent: 'blue',
+    image: assetPath('office-icon.svg'),
+    imageAlt: '',
   },
   {
     id: 'document-reader-tools',
@@ -344,6 +355,9 @@ const workshopTiles = [
 function App() {
   const basePath = import.meta.env.BASE_URL
   const currentPath = window.location.pathname
+  if ([`${basePath}office`, `${basePath}office/`].includes(currentPath)) {
+    return <React.Suspense fallback={<p>Opening WZXU Office…</p>}><OfficePage /></React.Suspense>
+  }
   if (['/admin', '/admin/', '/main/owner', '/main/owner/'].includes(currentPath)) {
     window.location.replace('/main/');
     return null;
@@ -411,7 +425,7 @@ function WorkshopMenu({ art, category, theme, onClose, onGuide }) {
                     <p>{link.description}</p>
                   </div>
                   <div className="workshop-actions">
-                    <a href={link.href} target="_blank" rel="noreferrer" title={link.tooltip}
+                    <a href={link.href} target={link.id === 'office-tools' ? undefined : '_blank'} rel="noreferrer" title={link.tooltip}
                       aria-label={link.id === 'document-reader-tools' ? 'Download WZXU Document Reader for Windows' : 'Open ' + link.title}>
                       {link.id === 'document-reader-tools' ? 'Download for Windows' : 'Open app'} ↗
                     </a>

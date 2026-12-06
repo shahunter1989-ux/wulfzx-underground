@@ -61,9 +61,15 @@ export function SiteHeader({ preview = false }) {
           Contact ↗
         </a>
       </nav>
-      <a className="wf-studio-cta" href={`${import.meta.env.BASE_URL}creator-studio/`}>
-        <span aria-hidden="true">✦</span> WZXU Creator Studio
-      </a>
+      <div className="wf-tool-links">
+        <a className="wf-studio-cta" href={`${import.meta.env.BASE_URL}creator-studio/`}>
+          <span aria-hidden="true">✦</span> WZXU Creator Studio
+        </a>
+        <a className="wf-studio-cta wf-office-cta" href={`${import.meta.env.BASE_URL}office/`}>
+          <img src={`${import.meta.env.BASE_URL}assets/office-icon.svg`} width="19" height="19" alt="" />
+          WZXU Office
+        </a>
+      </div>
     </header>
   );
 }
@@ -174,6 +180,31 @@ function Projects({ content, all = false }) {
               buttonLabel: "Open speed test",
             }} />
           </div>
+        </div>
+      </section>
+      <section className="wf-future-tools" aria-labelledby="future-tools-title">
+        <div className="wf-section-heading">
+          <h2 id="future-tools-title">Future Projects 2</h2>
+        </div>
+        <div className="wf-project-grid">
+          <ProjectCard item={{
+            category: "Apps & Tools",
+            title: "WZXU Office",
+            description: "View files, create editable documents, and print or download Word templates.",
+            image: `${import.meta.env.BASE_URL}assets/office-icon.svg`,
+            imageAlt: "",
+            href: `${import.meta.env.BASE_URL}office/`,
+            buttonLabel: "Open Office",
+          }} />
+          <ProjectCard item={{
+            category: "Creative Tools",
+            title: "WZXU Creator Studio",
+            description: "Create graphics, edit images, and design QR codes in your browser.",
+            image: `${import.meta.env.BASE_URL}creator-studio/icon.svg`,
+            imageAlt: "",
+            href: `${import.meta.env.BASE_URL}creator-studio/`,
+            buttonLabel: "Open Creator Studio",
+          }} />
         </div>
       </section>
       {!projects.length && <p>New projects are on their way.</p>}

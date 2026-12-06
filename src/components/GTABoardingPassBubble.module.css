@@ -49,6 +49,15 @@
 }
 .network img { width: 44%; height: auto; }
 .network span { font: 800 9px/1 system-ui, sans-serif; letter-spacing: .1em; }
+.bubble.office {
+  color: #e1f1ff;
+  border-color: #8ac8ff;
+  background: radial-gradient(circle at top, #234870, #111b28 72%);
+  box-shadow: inset 0 2px 5px #8ac8ff40, 0 0 18px #329bff40;
+  animation-delay: -1.8s;
+}
+.office img { width: 52%; height: auto; }
+.office span { font: 800 10px/1 system-ui, sans-serif; letter-spacing: .12em; }
 .bubble.resident {
   color: #f5d15a;
   border-color: #f5d15a;
@@ -89,7 +98,7 @@
 @keyframes gta-bubble-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 /* When there is no outer gutter, dock in our own trailing space so cards
    and navigation remain unobstructed, including on short mobile screens. */
-@media (max-width: 1200px) {
+@media (max-width: 1200px), (max-height: 680px) {
   .space { height: auto; padding: 16px 24px calc(24px + env(safe-area-inset-bottom, 0px)); }
   .shortcuts { position: relative; inset: auto; flex-direction: row; }
 }

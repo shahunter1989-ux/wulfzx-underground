@@ -15,6 +15,44 @@
 @media(prefers-reduced-motion:reduce){.weapon-meter,.armor #armorTrail,.armor #armorbar{transition:none}}
 
 #reward{position:absolute;top:17%;left:50%;transform:translate(-50%,6px);opacity:0;transition:opacity .2s,transform .2s;color:#fff4bd;font:bold 18px Trebuchet MS,sans-serif;text-shadow:0 2px 2px #142d38;background:linear-gradient(90deg,transparent,#163440bb,transparent);padding:9px 26px;white-space:nowrap;pointer-events:none}#reward.show{opacity:1;transform:translate(-50%,0)}#chainTrack{width:110px;height:4px;margin:7px 0 0 auto;background:#18374580;opacity:0;border-radius:3px;overflow:hidden}#chainTrack.visible{opacity:1}#chainTimer{display:block;height:100%;background:#ffd766;transition:width .08s linear}@media(max-width:640px){#reward{font-size:12px;top:20%;padding:8px 14px}}@media(prefers-reduced-motion:reduce){#reward,#chainTimer{transition:none}}
+
+/* Keep held driving controls separate from browser touch gestures. */
+html, body { overscroll-behavior: none; }
+.overlay { overscroll-behavior: contain; }
+.pedals button {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (max-width: 640px) {
+  .overlay {
+    padding-top: max(14px, env(safe-area-inset-top));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .pedals {
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .progress { top: max(12px, env(safe-area-inset-top)); }
+  .meters { top: calc(max(12px, env(safe-area-inset-top)) + 18px); }
+  .stats { top: calc(max(12px, env(safe-area-inset-top)) + 32px); }
+  .hudbuttons { top: calc(max(12px, env(safe-area-inset-top)) + 92px); }
+  .hudbuttons button { min-width: 64px; min-height: 44px; }
+  .dashboard {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 128px);
+    width: min(326px, calc(100% - 20px));
+    grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr);
+  }
+}
+@media (max-width: 360px) {
+  .leftpedals, .rightpedals { gap: 6px; }
+  .pedal { width: 60px; }
+  .pedal.gas { width: 58px; }
+  .pedal.boost { width: 60px; height: 60px; }
+  .horn-control { width: 50px; }
+}
 </style></head><body><canvas id="world" aria-label="Side-view zombie driving game"></canvas><div id="loading" class="loading"><b>WASTELAND / DEAD RUN</b><p>Loading the road ahead…</p></div><div id="overlay" class="overlay"><main id="panel" class="panel"></main></div><div id="hud" class="hud"><div class="progress"><i id="progress"></i></div><div class="meters" id="meters">0 m</div><div class="bars dashboard">
 <div class="fuel-dial" id="fuelDial" role="meter" aria-label="Fuel" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 160 106" aria-hidden="true"><path d="M24 81 A56 56 0 0 1 136 81" fill="none" stroke="#15252d" stroke-width="15"/><path d="M24 81 A56 56 0 0 1 136 81" fill="none" stroke="#e1c590" stroke-width="9"/><path d="M24 81 A56 56 0 0 1 36 46" fill="none" stroke="#ed7059" stroke-width="9"/><g stroke="#25343a" stroke-width="3"><path d="M24 81h10 M40 42l8 8 M80 25v12 M120 42l-8 8 M136 81h-10"/></g><g id="fuelNeedle" style="transform-origin:80px 81px;transform:rotate(90deg)"><path d="M80 81L77 38L83 38Z" fill="#ffdb5b" stroke="#172b35" stroke-width="1.5"/></g><circle cx="80" cy="81" r="7" fill="#e7dbb6" stroke="#102a36" stroke-width="3"/><text x="21" y="101">E</text><text x="133" y="101">F</text><path d="M71 59v-15h13v15M73 47h9v6h-9M84 49l5 3v8h4v-13l-5-5" fill="none" stroke="#e8dfc3" stroke-width="2"/></svg><div class="speed"><span id="speed">0</span><small>KM/H</small></div><div>FUEL <b id="fuelText">100%</b></div><i id="fuelbar" class="hidden"></i></div>
 <div class="condition" id="healthPanel" role="meter" aria-label="Vehicle armor and health" aria-valuemin="0" aria-valuemax="100"><header>ARMOR <b id="healthText">100%</b></header><div class="vehicle-health"><svg viewBox="0 0 160 55" aria-hidden="true"><defs><clipPath id="carMask"><path d="M9 36v-15h29l14-15h48l17 15h27l9 9v13H9Z"/></clipPath></defs><path d="M9 36v-15h29l14-15h48l17 15h27l9 9v13H9Z" fill="#172831" stroke="#adc2bd" stroke-width="2"/><rect id="healthFill" x="0" y="0" width="160" height="55" fill="#75d0a0" clip-path="url(#carMask)"/><path d="M48 21l10-10h35l11 10ZM12 35h139" fill="#294b50" stroke="#203843" stroke-width="2"/><circle cx="36" cy="42" r="10" fill="#182b34" stroke="#bfd2c7" stroke-width="3"/><circle cx="125" cy="42" r="10" fill="#182b34" stroke="#bfd2c7" stroke-width="3"/></svg></div><div class="track armor"><i id="armorTrail"></i><i id="armorbar"></i></div><div id="healthFeedback">BODY CONDITION</div></div>
@@ -38,6 +76,7 @@ function resume(){state='playing';$('overlay').classList.add('hidden');release()
 function finish(reason){if(state!=='playing')return;state='result';release();audio.pause();run.reason=reason;save.best=Math.max(save.best,car.x/25);save.scrap+=run.scrap;persist();if(reason==='win')audio.play('rescue',.6);$('overlay').classList.remove('hidden');$('panel').className='panel result';$('panel').innerHTML=`<div class="eyebrow">${R[save.route].name}</div><h2>${reason==='win'?'YOU MADE IT!':'END OF THE ROAD'}</h2><p>${{win:'The rescue crew is waiting. Another road survived.',armor:'Your armor gave out. Use speed, gunfire and repair pickups to stay alive.',roof:'Two roof crashes. Ease off the gas in the air and brake to bring the nose down.',fuel:'Your tank is empty. Save boost for the horde and collect the red fuel cans.'}[reason]}</p><p><b>${Math.floor(car.x/25)}m · ${run.kills} KILLS · +${run.scrap} SCRAP</b><br>Best combo: ×${run.bestCombo}<br>${run.cleanJumps} clean landings · ${run.chains} chain bonuses<br>+${run.bonusScrap} bonus scrap included</p><div class="actions"><button class="primary" data-action="start">RUN IT AGAIN ▶</button><button class="secondary" data-action="menu">CHANGE LOADOUT</button></div>`}
 function notify(text,t=1.7){$('toast').textContent=text;toastTime=t}
 function release(){input.gas=input.brake=0;input.boost=false;for(const id of ['gas','brake','boost'])$(id).classList.remove('pressed')}
+document.querySelector('.pedals').addEventListener('contextmenu', event => event.preventDefault());
 for(const id of ['gas','brake','boost']){$(id).addEventListener('pointerdown',e=>{e.preventDefault();audio.unlock();if(state!=='playing')return;input[id]=id==='boost'?true:1;try{$(id).setPointerCapture(e.pointerId)}catch{}});for(const event of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(event,()=>input[id]=id==='boost'?false:0)}
 $('pause').onclick=()=>{if(state==='playing')pause()};$('horn').onclick=()=>{audio.unlock();audio.play('horn',.7)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;audio.unlock();if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&!e.repeat){if(state==='playing')pause();else if(state==='paused')resume();return}if(state!=='playing'){if(e.code==='Enter'&&!e.repeat){if(state==='paused')resume();else if(state==='menu'||state==='result')start()}return}if(['KeyD','ArrowRight','ArrowUp'].includes(e.code))input.gas=1;if(['KeyA','ArrowLeft','ArrowDown'].includes(e.code))input.brake=1;if(['ShiftLeft','ShiftRight','Space'].includes(e.code))input.boost=true;if(e.code==='KeyH'&&!e.repeat)audio.play('horn',.7)});

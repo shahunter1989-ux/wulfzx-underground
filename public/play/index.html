@@ -53,6 +53,7 @@ html, body { overscroll-behavior: none; }
   .pedal.boost { width: 60px; height: 60px; }
   .horn-control { width: 50px; }
 }
+#panel [data-pad-focus]:focus { outline: 3px solid white; outline-offset: 4px; }
 </style></head><body><canvas id="world" aria-label="Side-view zombie driving game"></canvas><div id="loading" class="loading"><b>WASTELAND / DEAD RUN</b><p>Loading the road ahead…</p></div><div id="overlay" class="overlay"><main id="panel" class="panel"></main></div><div id="hud" class="hud"><div class="progress"><i id="progress"></i></div><div class="meters" id="meters">0 m</div><div class="bars dashboard">
 <div class="fuel-dial" id="fuelDial" role="meter" aria-label="Fuel" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 160 106" aria-hidden="true"><path d="M24 81 A56 56 0 0 1 136 81" fill="none" stroke="#15252d" stroke-width="15"/><path d="M24 81 A56 56 0 0 1 136 81" fill="none" stroke="#e1c590" stroke-width="9"/><path d="M24 81 A56 56 0 0 1 36 46" fill="none" stroke="#ed7059" stroke-width="9"/><g stroke="#25343a" stroke-width="3"><path d="M24 81h10 M40 42l8 8 M80 25v12 M120 42l-8 8 M136 81h-10"/></g><g id="fuelNeedle" style="transform-origin:80px 81px;transform:rotate(90deg)"><path d="M80 81L77 38L83 38Z" fill="#ffdb5b" stroke="#172b35" stroke-width="1.5"/></g><circle cx="80" cy="81" r="7" fill="#e7dbb6" stroke="#102a36" stroke-width="3"/><text x="21" y="101">E</text><text x="133" y="101">F</text><path d="M71 59v-15h13v15M73 47h9v6h-9M84 49l5 3v8h4v-13l-5-5" fill="none" stroke="#e8dfc3" stroke-width="2"/></svg><div class="speed"><span id="speed">0</span><small>KM/H</small></div><div>FUEL <b id="fuelText">100%</b></div><i id="fuelbar" class="hidden"></i></div>
 <div class="condition" id="healthPanel" role="meter" aria-label="Vehicle armor and health" aria-valuemin="0" aria-valuemax="100"><header>ARMOR <b id="healthText">100%</b></header><div class="vehicle-health"><svg viewBox="0 0 160 55" aria-hidden="true"><defs><clipPath id="carMask"><path d="M9 36v-15h29l14-15h48l17 15h27l9 9v13H9Z"/></clipPath></defs><path d="M9 36v-15h29l14-15h48l17 15h27l9 9v13H9Z" fill="#172831" stroke="#adc2bd" stroke-width="2"/><rect id="healthFill" x="0" y="0" width="160" height="55" fill="#75d0a0" clip-path="url(#carMask)"/><path d="M48 21l10-10h35l11 10ZM12 35h139" fill="#294b50" stroke="#203843" stroke-width="2"/><circle cx="36" cy="42" r="10" fill="#182b34" stroke="#bfd2c7" stroke-width="3"/><circle cx="125" cy="42" r="10" fill="#182b34" stroke="#bfd2c7" stroke-width="3"/></svg></div><div class="track armor"><i id="armorTrail"></i><i id="armorbar"></i></div><div id="healthFeedback">BODY CONDITION</div></div>
@@ -69,9 +70,14 @@ const images={},frames={};let state='loading',car,cam=0,elapsed=0,run,entities=[
 function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;zoom=W<650?clamp(W/670,.5,.9):clamp(Math.min(W/1280,H/720),.65,1.5);roadY=H*(W<650?.68:.76);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 function sliceFrames(name,cols,rows){const im=images[name],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const data=g.getImageData(0,0,c.width,c.height).data;frames[name]=[];for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){const left=name==='props'&&row===1&&col===2?880:Math.floor(col*c.width/cols)+2,right=name==='props'&&row===1&&col===1?880:Math.floor((col+1)*c.width/cols)-2,top=name==='enemies'?[0,510,975][row]:Math.floor(row*c.height/rows),bottom=name==='enemies'?[510,975,c.height][row]:Math.floor((row+1)*c.height/rows);let x0=right,y0=bottom,x1=left,y1=top;for(let y=top;y<bottom;y++)for(let x=left;x<right;x++)if(data[(y*c.width+x)*4+3]>125){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}frames[name].push({x:x0,y:y0,w:Math.max(1,x1-x0+1),h:Math.max(1,y1-y0+1)})}}
 function thumb(index){if(thumbCache[index])return thumbCache[index];const c=document.createElement('canvas');c.width=360;c.height=150;const g=c.getContext('2d'),f=frames.vehicles[index],w=Math.min(340,125*f.w/f.h),h=w*f.h/f.w;g.drawImage(images.vehicles,f.x,f.y,f.w,f.h,(360-w)/2,10,w,h);return thumbCache[index]=c.toDataURL()}
-function menu(){car=null;entities=[];corpses=[];fx=[];shots=[];floats=[];cam=0;state='menu';release();audio.pause();$('hud').classList.remove('active');$('overlay').classList.remove('hidden');$('panel').className='panel';$('panel').innerHTML=`<div class="eyebrow">A WASTELAND OFF-ROAD GAME · V7.5</div><h1>WASTELAND <span>DEAD RUN</span></h1><p class="sub">Build your getaway. Break through the horde. Reach the rescue zone.</p><div class="section-label">01 / Choose your ride</div><div class="fleet">${V.map((v,i)=>`<button class="rig ${save.rig===i?'selected':''}" data-rig="${i}" aria-pressed="${save.rig===i}"><img src="${thumb(i)}" alt="${v.name}"><b>${v.name}</b><small>${v.tag}<br>${v.desc}</small></button>`).join('')}</div><div class="section-label">02 / Pick a road</div><div class="chips">${R.map((r,i)=>`<button class="chip ${save.route===i?'selected':''}" data-route="${i}" aria-pressed="${save.route===i}">${r.name}</button>`).join('')}</div><div class="section-label">03 / Roof weapon · automatic targeting</div><div class="chips">${G.map((g,i)=>`<button class="chip ${save.gun===i?'selected':''}" data-gun="${i}" aria-pressed="${save.gun===i}" title="${g.desc}">${g.name}</button>`).join('')}</div><div class="actions"><button class="primary" data-action="start">DRIVE & SURVIVE ▶</button><button class="secondary" data-action="settings">SOUND & CONTROLS</button></div><div class="help">GAS D / → / RT · BRAKE A / ← / LT · BOOST SHIFT / RB · H HORN · ESC PAUSE<br>Clean landings +20 scrap · Every 5 quick kills +25 scrap.<br>Weapons fire automatically. First roof crash recovers; second ends your run.</div><div class="wallet">${save.scrap} TOTAL SCRAP · BEST ${Math.floor(save.best)}m</div>`}
-function settings(){const previous=state;state='settings';$('overlay').classList.remove('hidden');$('panel').className='panel result';$('panel').innerHTML=`<div class="eyebrow">MAKE SOME NOISE</div><h2>SOUND & CONTROLS</h2><div class="settings"><label>Engine <input id="engVol" aria-label="Engine volume" type="range" min="0" max="1" step=".05" value="${save.engineVolume}"></label><label>Effects <input id="sfxVol" aria-label="Effects volume" type="range" min="0" max="1" step=".05" value="${save.effectsVolume}"></label></div><p class="help">Keyboard: D / right = gas, A / left = brake. Shift = boost. H = horn. Escape = pause.<br>Xbox: RT = analog gas, LT = analog brake, RB = boost, X = horn, A = start/resume, Menu = pause.<br>Touch: hold the pedals. Gas + boost uses more fuel.<br>Roof guns fire at enemies ahead; let them cool when overheated.<br>Fuel and repair pickups keep you going. Barrel blasts can hurt nearby enemies and your vehicle.</p><p class="help">Audio: Drive & Destroy SFX Lite by Rasterloom. Free game-use license. Original game art generated for Wasteland Dead Run.</p><button class="secondary" data-action="${previous==='paused'?'pause':'menu'}">BACK</button>`;for(const [id,key]of[['engVol','engineVolume'],['sfxVol','effectsVolume']])$(id).oninput=e=>{save[key]=+e.target.value;persist();audio.volume()}}
-$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio.unlock();for(const key of ['rig','route','gun'])if(b.dataset[key]!==undefined){save[key]=+b.dataset[key];persist();menu();return}const a=b.dataset.action;if(a==='start')start();if(a==='menu')menu();if(a==='resume')resume();if(a==='pause')pause();if(a==='settings')settings()});
+function menu(){car=null;entities=[];corpses=[];fx=[];shots=[];floats=[];cam=0;state='menu';release();audio.pause();$('hud').classList.remove('active');$('overlay').classList.remove('hidden');$('panel').className='panel';$('panel').innerHTML=`<div class="eyebrow">A WASTELAND OFF-ROAD GAME · V7.5</div><h1>WASTELAND <span>DEAD RUN</span></h1><p class="sub">Build your getaway. Break through the horde. Reach the rescue zone.</p><div class="section-label">01 / Choose your ride</div><div class="fleet">${V.map((v,i)=>`<button class="rig ${save.rig===i?'selected':''}" data-rig="${i}" aria-pressed="${save.rig===i}"><img src="${thumb(i)}" alt="${v.name}"><b>${v.name}</b><small>${v.tag}<br>${v.desc}</small></button>`).join('')}</div><div class="section-label">02 / Pick a road</div><div class="chips">${R.map((r,i)=>`<button class="chip ${save.route===i?'selected':''}" data-route="${i}" aria-pressed="${save.route===i}">${r.name}</button>`).join('')}</div><div class="section-label">03 / Roof weapon · automatic targeting</div><div class="chips">${G.map((g,i)=>`<button class="chip ${save.gun===i?'selected':''}" data-gun="${i}" aria-pressed="${save.gun===i}" title="${g.desc}">${g.name}</button>`).join('')}</div><div class="actions"><button class="primary" data-action="start">DRIVE & SURVIVE ▶</button><button class="secondary" data-action="settings">SOUND & CONTROLS</button></div><div class="help">GAS D / → / RT · BRAKE A / ← / LT · BOOST SHIFT / RB · H HORN · ESC PAUSE<br>Controller menus: D-pad or left stick to move, A to select, B to go back.<br>Clean landings award scrap · Every 5 quick kills +25 scrap.<br>Weapons fire automatically. First roof crash recovers; second ends your run.</div><div class="wallet">${save.scrap} TOTAL SCRAP · BEST ${Math.floor(save.best)}m</div>`}
+function settings(){const previous=state;state='settings';$('overlay').classList.remove('hidden');$('panel').className='panel result';$('panel').innerHTML=`<div class="eyebrow">MAKE SOME NOISE</div><h2>SOUND & CONTROLS</h2><div class="settings"><label>Engine <input id="engVol" aria-label="Engine volume" type="range" min="0" max="1" step=".05" value="${save.engineVolume}"></label><label>Effects <input id="sfxVol" aria-label="Effects volume" type="range" min="0" max="1" step=".05" value="${save.effectsVolume}"></label></div><p class="help">Keyboard: D / right = gas, A / left = brake. Shift = boost. H = horn. Escape = pause.<br>Controller: D-pad or left stick = move, A = select, B = back.<br>Driving: RT = gas, LT = brake, RB = boost, X = horn, Menu = pause.<br>Touch: hold the pedals. Gas + boost uses more fuel.<br>Roof guns fire at enemies ahead; let them cool when overheated.<br>Fuel and repair pickups keep you going. Barrel blasts can hurt nearby enemies and your vehicle.</p><p class="help">Audio: Drive & Destroy SFX Lite by Rasterloom. Free game-use license. Original game art generated for Wasteland Dead Run.</p><button class="secondary" data-action="${previous==='paused'?'pause':'menu'}">BACK</button>`;for(const [id,key]of[['engVol','engineVolume'],['sfxVol','effectsVolume']])$(id).oninput=e=>{save[key]=+e.target.value;persist();audio.volume()}}
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio.unlock();for(const key of ['rig','route','gun'])if(b.dataset[key]!==undefined){save[key]=+b.dataset[key];persist();
+   for(const option of $('panel').querySelectorAll(`button[data-${key}]`)){
+     option.classList.toggle('selected',option===b);
+     option.setAttribute('aria-pressed',String(option===b));
+   }
+   return}const a=b.dataset.action;if(a==='start')start();if(a==='menu')menu();if(a==='resume')resume();if(a==='pause')pause();if(a==='settings')settings()});
 function pause(){if(!car)return;state='paused';release();audio.pause();$('overlay').classList.remove('hidden');$('panel').className='panel result';$('panel').innerHTML=`<div class="eyebrow">TAKE A BREATHER</div><h2>ROAD PAUSED</h2><p>${Math.floor(car.x/25)}m traveled · ${run.kills} enemies cleared</p><div class="actions"><button class="primary" data-action="resume">KEEP DRIVING ▶</button><button class="secondary" data-action="start">RESTART</button><button class="secondary" data-action="settings">SOUND</button><button class="secondary" data-action="menu">CHANGE LOADOUT</button></div>`}
 function resume(){state='playing';$('overlay').classList.add('hidden');release();audio.unlock()}
 function finish(reason){if(state!=='playing')return;state='result';release();audio.pause();run.reason=reason;save.best=Math.max(save.best,car.x/25);save.scrap+=run.scrap;persist();if(reason==='win')audio.play('rescue',.6);$('overlay').classList.remove('hidden');$('panel').className='panel result';$('panel').innerHTML=`<div class="eyebrow">${R[save.route].name}</div><h2>${reason==='win'?'YOU MADE IT!':'END OF THE ROAD'}</h2><p>${{win:'The rescue crew is waiting. Another road survived.',armor:'Your armor gave out. Use speed, gunfire and repair pickups to stay alive.',roof:'Two roof crashes. Ease off the gas in the air and brake to bring the nose down.',fuel:'Your tank is empty. Save boost for the horde and collect the red fuel cans.'}[reason]}</p><p><b>${Math.floor(car.x/25)}m · ${run.kills} KILLS · +${run.scrap} SCRAP</b><br>Best combo: ×${run.bestCombo}<br>${run.cleanJumps} clean landings · ${run.chains} chain bonuses<br>+${run.bonusScrap} bonus scrap included</p><div class="actions"><button class="primary" data-action="start">RUN IT AGAIN ▶</button><button class="secondary" data-action="menu">CHANGE LOADOUT</button></div>`}
@@ -82,7 +88,89 @@ for(const id of ['gas','brake','boost']){$(id).addEventListener('pointerdown',e=
 $('pause').onclick=()=>{if(state==='playing')pause()};$('horn').onclick=()=>{audio.unlock();audio.play('horn',.7)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;audio.unlock();if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&!e.repeat){if(state==='playing')pause();else if(state==='paused')resume();return}if(state!=='playing'){if(e.code==='Enter'&&!e.repeat){if(state==='paused')resume();else if(state==='menu'||state==='result')start()}return}if(['KeyD','ArrowRight','ArrowUp'].includes(e.code))input.gas=1;if(['KeyA','ArrowLeft','ArrowDown'].includes(e.code))input.brake=1;if(['ShiftLeft','ShiftRight','Space'].includes(e.code))input.boost=true;if(e.code==='KeyH'&&!e.repeat)audio.play('horn',.7)});
 addEventListener('keyup',e=>{if(['KeyD','ArrowRight','ArrowUp'].includes(e.code))input.gas=0;if(['KeyA','ArrowLeft','ArrowDown'].includes(e.code))input.brake=0;if(['ShiftLeft','ShiftRight','Space'].includes(e.code))input.boost=false});addEventListener('blur',()=>{release();if(state==='playing')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
-function pollPad(){const p=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.mapping==='standard');const val=i=>p?.buttons[i]?.value||0;gamepad.gas=val(7)>.06?val(7):0;gamepad.brake=val(6)>.06?val(6):0;gamepad.boost=val(5)>.5;for(const i of [0,2,9]){const pressed=val(i)>.5;if(pressed&&!previousButtons[i]){audio.unlock();if(i===0){if(state==='menu'||state==='result')start();else if(state==='paused')resume()}if(i===9){if(state==='playing')pause();else if(state==='paused')resume()}if(i===2&&state==='playing')audio.play('horn',.7)}previousButtons[i]=pressed}}
+function focusPadControl(control){
+  if(!control)return;
+  $('panel').querySelector('[data-pad-focus]')?.removeAttribute('data-pad-focus');
+  control.setAttribute('data-pad-focus','');
+  control.focus({preventScroll:true});
+  control.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function defaultPadControl(){
+  return $('panel').querySelector(state==='menu'?'[data-rig].selected':'input[type=range], button');
+}
+function movePadFocus(dx,dy){
+  const panel=$('panel');
+  if(!panel.contains(document.activeElement))focusPadControl(defaultPadControl());
+  const current=document.activeElement;
+  if(dx&&current.matches('input[type=range]')){
+    if(dx>0)current.stepUp();else current.stepDown();
+    current.dispatchEvent(new Event('input',{bubbles:true}));
+    focusPadControl(current);
+    return;
+  }
+  const center=control=>{
+    const r=control.getBoundingClientRect();
+    return {control,x:r.left+r.width/2,y:r.top+r.height/2};
+  };
+  const origin=center(current);
+  const candidates=Array.from(panel.querySelectorAll('button,input[type=range]'),center)
+    .filter(item=>dx?Math.abs(item.y-origin.y)<=12&&(item.x-origin.x)*dx>8:(item.y-origin.y)*dy>12);
+  if(!candidates.length)return;
+  if(dx){
+    candidates.sort((a,b)=>Math.abs(a.x-origin.x)-Math.abs(b.x-origin.x));
+    focusPadControl(candidates[0].control);
+    return;
+  }
+  const nearestRow=Math.min(...candidates.map(item=>Math.abs(item.y-origin.y)));
+  const row=candidates.filter(item=>Math.abs(item.y-origin.y)<=nearestRow+12);
+  row.sort((a,b)=>Math.abs(a.x-origin.x)-Math.abs(b.x-origin.x));
+  focusPadControl(row[0].control);
+}
+function pollPad(){
+  const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.mapping==='standard');
+  const value=i=>pad?.buttons[i]?.value||0;
+  gamepad.gas=value(7)>.06?value(7):0;
+  gamepad.brake=value(6)>.06?value(6):0;
+  gamepad.boost=value(5)>.5;
+  const x=pad?.axes[0]||0,y=pad?.axes[1]||0;
+  const pressed=[0,1,2,9,12,13,14,15].reduce((edges,i)=>{
+    const direction=i===12?y<-.55:i===13?y>.55:i===14?x<-.55:i===15?x>.55:false;
+    const down=value(i)>.5||direction;
+    if(down&&!previousButtons[i])edges.add(i);
+    previousButtons[i]=down;
+    return edges;
+  },new Set());
+  if(pressed.has(9)&&(state==='playing'||state==='paused')){
+    if(state==='playing'){pause();focusPadControl(defaultPadControl())}
+    else resume();
+    return;
+  }
+  if(state==='playing'){
+    if(pressed.has(2)){audio.unlock();audio.play('horn',.7)}
+    return;
+  }
+  if(state==='loading')return;
+  if(pressed.has(1)){
+    audio.unlock();
+    if(state==='settings')$('panel').querySelector('button').click();
+    else if(state==='paused'||state==='result')menu();
+    else return;
+    focusPadControl(defaultPadControl());
+    return;
+  }
+  if(pressed.has(0)){
+    const current=document.activeElement;
+    const control=$('panel').contains(current)?current:defaultPadControl();
+    focusPadControl(control);
+    const previous=state;
+    if(control?.matches('button'))control.click();
+    if(state!==previous&&state!=='playing')focusPadControl(defaultPadControl());
+    return;
+  }
+  const dx=Number(pressed.has(15))-Number(pressed.has(14));
+  const dy=Number(pressed.has(13))-Number(pressed.has(12));
+  if(dx||dy)movePadFocus(dy?0:dx,dy);
+}
 function controls(){return {gas:Math.max(input.gas,gamepad.gas),brake:Math.max(input.brake,gamepad.brake),boost:input.boost||gamepad.boost}}
 let previousHealth=null,healthFeedbackUntil=0;
 function updateHUD(){if(!car)return;const v=V[save.rig];$('reward').textContent=run.rewardText;$('reward').classList.toggle('show',run.rewardTime>0);$('chainTimer').style.width=(run.comboT/2.7*100)+'%';$('chainTrack').classList.toggle('visible',run.combo>0);$('meters').textContent=Math.floor(car.x/25)+' m';$('progress').style.width=clamp(car.x/R[save.route].length*100,0,100)+'%';$('fuelbar').style.width=car.fuel+'%';$('fuelNeedle').style.transform='rotate('+(-90+car.fuel*1.8)+'deg)';$('fuelText').textContent=Math.ceil(car.fuel)+'%';$('fuelDial').classList.toggle('low',car.fuel<20);$('fuelDial').setAttribute('aria-valuenow',Math.round(car.fuel));const health=clamp(car.armor/v.armor*100,0,100);$('healthText').textContent=Math.ceil(health)+'%';$('healthFill').setAttribute('y',55*(1-health/100));$('healthFill').style.fill=health<25?'#ed7059':health<55?'#e9c56b':'#75d0a0';$('healthPanel').setAttribute('aria-valuenow',Math.round(health));if(previousHealth!==null&&Math.abs(health-previousHealth)>.1){const panel=$('healthPanel');panel.classList.remove('damage','repair');void panel.offsetWidth;panel.classList.add(health<previousHealth?'damage':'repair');$('healthFeedback').textContent=(health<previousHealth?'−':'+')+Math.max(1,Math.round(Math.abs(health-previousHealth)))+'% '+(health<previousHealth?'DAMAGE':'REPAIRED');healthFeedbackUntil=performance.now()+1700}previousHealth=health;if(performance.now()>healthFeedbackUntil)$('healthFeedback').textContent=health<25?'CRITICAL':health<55?'DAMAGED':'BODY CONDITION';$('armorTrail').style.width=health+'%';document.querySelector('.dashboard').classList.toggle('nitro',car.boost);$('armorbar').style.width=car.armor/v.armor*100+'%';$('heatbar').style.width=car.heat*100+'%';$('heatbar').style.background=car.overheat?'#ee715a':'#ffdb58';$('weaponText').textContent=car.overheat?'COOLING':car.heat>.05?Math.round(car.heat*100)+'%':'READY';$('weaponPanel').classList.toggle('hot',car.overheat);$('weaponPanel').classList.toggle('active',car.heat>.1);$('weaponPanel').setAttribute('aria-valuenow',Math.round(car.heat*100));$('boost').setAttribute('aria-pressed',String(car.boost));$('crashes').textContent='ROOF '+car.roof+' / 2'+(mudAt(car.x)?' · MUD':'');$('combo').textContent=run.combo>1?'×'+run.combo+' COMBO':'CLEAR THE ROAD';$('score').textContent=run.kills+' KILLS · '+run.scrap+' SCRAP';$('speed').textContent=Math.round(car.vx/25*3.6);const u=controls();for(const id of ['gas','brake','boost'])$(id).classList.toggle('pressed',!!u[id])}

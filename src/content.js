@@ -73,6 +73,15 @@ export const featureTiles = [
 
 export const gameCards = [
   {
+    title: 'Wasteland Dead Run',
+    meta: 'Arcade - Driving - Survival',
+    description: 'Outrun the undead in an armored rig. Scavenge fuel and scrap, and save your NOS for the horde.',
+    href: '/play/',
+    image: assetPath('wasteland-dead-run.webp'),
+    imageAlt: 'An armored pickup approaches the undead on a road lined with boarded-up houses',
+    launchMode: 'window',
+  },
+  {
     title: 'WZXU Starfighter',
     menuImage: true,
     viewport: { width: 1280, height: 900 },

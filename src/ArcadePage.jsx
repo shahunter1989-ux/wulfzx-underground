@@ -77,7 +77,7 @@ export default function ArcadePage() {
     <main className="arcade-room wf-container">
       <header className="arcade-title">
         <h1>WZXU Arcade</h1>
-        <p><a href="/play/">Play Wasteland Dead Run</a></p>
+        <p>Pick a game and play.</p>
       </header>
       {game && <section className="arcade-player" aria-label={`${game.title} player`}>
         <div className="arcade-player-toolbar">

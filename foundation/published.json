@@ -140,6 +140,19 @@
       "imageAlt": "Coffee’s Pong green pixel artwork featuring a Chihuahua and bone-shaped paddles"
     },
     {
+      "id": "project-wasteland-dead-run",
+      "title": "Wasteland Dead Run",
+      "description": "An endless driving survival game. Scavenge fuel, boost with Fusion Cores, and collect repair birds to keep your rig going. How far can you drive?",
+      "category": "Games",
+      "href": "/play/",
+      "buttonLabel": "Play Wasteland Dead Run",
+      "enabled": true,
+      "featured": true,
+      "newTab": false,
+      "image": "/assets/wasteland-dead-run-featured.webp",
+      "imageAlt": "An armored pickup drives through autumn streets in Wasteland Dead Run"
+    },
+    {
       "id": "project-6",
       "title": "Duck Duck Nuke",
       "description": "A wasteland arcade flying game with selectable pilots, three game modes, cap collecting, and daily leaderboards.",

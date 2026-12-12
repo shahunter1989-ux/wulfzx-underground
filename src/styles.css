@@ -7468,6 +7468,23 @@ button.link-button { width: 100%; font: inherit; text-align: left; cursor: point
 .assembly-tiles { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 5px 0; background: #171411; padding: 5px 0; }
 .assembly-tile { display: grid; align-self: start; align-items: start; margin: 0 2px; grid-column: span 20; }
 .assembly-pipboy, .assembly-official { grid-column: span 30; }
+.hub-demo-comic .assembly-wasteland { grid-column: 1 / -1; }
+.wasteland-hub-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 8px 56px 8px 10px;
+  border: 1px solid #ce9458;
+  border-radius: 6px;
+  background: linear-gradient(115deg, #49232a, #231b26);
+  color: #fff0cf;
+}
+.assembly-tile .wasteland-hub-shortcut img { width: 58px; height: 58px; border-radius: 5px; flex: none; }
+.wasteland-hub-shortcut strong, .wasteland-hub-shortcut small { display: block; }
+.wasteland-hub-shortcut small { margin-top: 4px; color: #ffce8e; }
+.hub-extra .wasteland-theme-icon { width: 100%; height: 100%; object-fit: contain; }
+.hub-demo-comic .assembly-wasteland .assembly-mark { top: 50%; bottom: auto; transform: translateY(-50%); height: 30px; }
 .assembly-fallout { grid-column: span 36; }
 .assembly-radio, .assembly-camera { grid-column: span 12; }
 .assembly-tile:is(:hover,:focus-visible) { filter: brightness(1.16); }

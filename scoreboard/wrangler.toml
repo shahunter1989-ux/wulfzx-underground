@@ -1,0 +1,15 @@
+name = "wzxu-after-dark-scores"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+[[d1_databases]]
+binding = "DB"
+database_name = "wzxu-after-dark"
+database_id = "400957cd-b14e-40c6-8f64-0031754554e7"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "101"
+
+[ratelimits.simple]
+limit = 15
+period = 10

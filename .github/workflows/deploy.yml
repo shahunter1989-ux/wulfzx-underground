@@ -37,6 +37,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
+        env:
+          WDR_SCORE_ORIGIN: https://wzxu-after-dark-scores.wzxu-cloud.workers.dev
         run: pnpm run build:static
 
       - name: Setup Pages

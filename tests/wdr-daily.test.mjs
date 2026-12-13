@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {scoreboard} from '../scripts/wdr-local.mjs';
+
+test('best score per tag, top ten and Pacific midnight rollover', async t => {
+  let now = new Date('2026-07-05T06:59:59Z');
+  const server = scoreboard(':memory:', () => now);
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+  t.after(() => server.close());
+  const url = 'http://127.0.0.1:'+server.address().port+'/api/wdr/daily';
+  const get = () => fetch(url).then(r => r.json());
+  const {day} = await get();
+  assert.equal(day,'2026-07-04');
+  const post = (tag,meters) => fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({day,tag,meters})});
+  for (const tag of ['AB','TOOLONG','A3C']) assert.equal((await post(tag,5)).status,400);
+  assert.equal((await post('ABC',-1)).status,400);
+  for (const n of [25,500,10]) await post('WZXU',n);
+  for (const tag of 'ABCDEFGHIJK') await post('AA'+tag,tag.charCodeAt(0));
+  const {rows} = await get();
+  assert.equal(rows.length,10);
+  assert.deepEqual(rows[0],{tag:'WZXU',meters:500});
+  assert.equal(rows[1].tag,'AAK');
+  now = new Date('2026-07-05T07:00:00Z');
+  assert.deepEqual(await get(),{day:'2026-07-05',rows:[]});
+  assert.equal((await post('ABC',100)).status,409);
+  const hall = await fetch(url+'?history').then(r => r.json());
+  assert.deepEqual(hall.rows[0],{tag:'WZXU',meters:500});
+  assert.deepEqual(hall.champion,{day,tag:'WZXU',meters:500});
+  now = new Date('2026-12-13T07:59:59Z');
+  assert.equal((await get()).day,'2026-12-12');
+  now = new Date('2026-12-13T08:00:00Z');
+  assert.equal((await get()).day,'2026-12-13');
+});

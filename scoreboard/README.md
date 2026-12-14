@@ -20,3 +20,11 @@ The scoreboard Worker at https://wzxu-after-dark-scores.wzxu-cloud.workers.dev u
 Keep local tests pointed at the emulator. The public daily board refreshes every 30 seconds while visible. The Hall of Fame and daily best both use the highest distance for each tag.
 
 Run tickets expire after 24 hours. Each ticket accepts one result, with identical retries allowed. A time-based distance check rejects impossible speeds. This is a plausibility check only. Clients can still falsify plausible results, and initials are shared arcade names. Public scores store initials, distance and timestamps. The daily board switches at midnight Pacific. Past results remain in D1 for ranking and the previous champion.
+
+## V8.1 Beta
+Classic uses /api/wdr/daily and its original tables. POV uses /api/wdr/pov and
+the pov_ tables in the same D1 database. Apply schema.sql before deploying the
+Worker. The schema is additive and safe to repeat. Tickets, daily rankings,
+previous champions and all-time ranks are isolated per mode. Both routes
+share the existing write rate limit. Mixed-camera runs are unranked.
+The local server uses a separate .pov SQLite file for driver scores.

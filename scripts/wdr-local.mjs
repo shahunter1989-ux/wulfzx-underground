@@ -5,25 +5,31 @@ import {pathToFileURL} from 'node:url';
 
 const pacific = new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Los_Angeles'});
 export function scoreboard(file, clock = () => new Date()) {
-  const db = new DatabaseSync(file);
-  db.exec('CREATE TABLE IF NOT EXISTS scores(tag TEXT PRIMARY KEY, meters INTEGER, achieved INTEGER, day TEXT)');
-  db.exec(`CREATE TABLE IF NOT EXISTS hall(tag TEXT PRIMARY KEY, meters INTEGER, achieved INTEGER, day TEXT);
-    CREATE TABLE IF NOT EXISTS winners(day TEXT PRIMARY KEY, tag TEXT, meters INTEGER);`);
-  const archive = db.prepare(`INSERT INTO hall SELECT * FROM scores WHERE true
-    ON CONFLICT(tag) DO UPDATE SET meters=excluded.meters,achieved=excluded.achieved,day=excluded.day
-    WHERE excluded.meters > hall.meters`);
-  const champion = db.prepare(`INSERT OR REPLACE INTO winners SELECT day,tag,meters FROM scores
-    WHERE day <> ? ORDER BY meters DESC, achieved, tag LIMIT 1`);
-  const history = db.prepare('SELECT tag,meters FROM hall ORDER BY meters DESC, achieved, tag LIMIT 10');
-  const lastWinner = db.prepare('SELECT * FROM winners ORDER BY day DESC LIMIT 1');
+  function openBoard(filename) {
+    const db = new DatabaseSync(filename);
+    db.exec('CREATE TABLE IF NOT EXISTS scores(tag TEXT PRIMARY KEY, meters INTEGER, achieved INTEGER, day TEXT)');
+    db.exec(`CREATE TABLE IF NOT EXISTS hall(tag TEXT PRIMARY KEY, meters INTEGER, achieved INTEGER, day TEXT);
+      CREATE TABLE IF NOT EXISTS winners(day TEXT PRIMARY KEY, tag TEXT, meters INTEGER);`);
+    const archive = db.prepare(`INSERT INTO hall SELECT * FROM scores WHERE true
+      ON CONFLICT(tag) DO UPDATE SET meters=excluded.meters,achieved=excluded.achieved,day=excluded.day
+      WHERE excluded.meters > hall.meters`);
+    const champion = db.prepare(`INSERT OR REPLACE INTO winners SELECT day,tag,meters FROM scores
+      WHERE day <> ? ORDER BY meters DESC, achieved, tag LIMIT 1`);
+    const history = db.prepare('SELECT tag,meters FROM hall ORDER BY meters DESC, achieved, tag LIMIT 10');
+    const lastWinner = db.prepare('SELECT * FROM winners ORDER BY day DESC LIMIT 1');
+
+    archive.run();
+    const reset = db.prepare('DELETE FROM scores WHERE day <> ?');
+    const save = db.prepare(`INSERT INTO scores VALUES (?, ?, ?, ?)
+      ON CONFLICT(tag) DO UPDATE SET meters=excluded.meters, achieved=excluded.achieved
+      WHERE excluded.meters > scores.meters`);
+    const top = db.prepare('SELECT tag, meters FROM scores ORDER BY meters DESC, achieved, tag LIMIT 10');
+    const best = db.prepare('SELECT meters FROM scores WHERE tag=?');
+    return {db, archive, champion, history, lastWinner, reset, save, top, best};
+  }
   let recent = [];
-  archive.run();
-  const reset = db.prepare('DELETE FROM scores WHERE day <> ?');
-  const save = db.prepare(`INSERT INTO scores VALUES (?, ?, ?, ?)
-    ON CONFLICT(tag) DO UPDATE SET meters=excluded.meters, achieved=excluded.achieved
-    WHERE excluded.meters > scores.meters`);
-  const top = db.prepare('SELECT tag, meters FROM scores ORDER BY meters DESC, achieved, tag LIMIT 10');
-  const best = db.prepare('SELECT meters FROM scores WHERE tag=?');
+  const classic = openBoard(file);
+  const driver = openBoard(file === ':memory:' ? file : file+'.pov');
   const server = createServer(async (req, res) => {
     const path = req.url.split('?')[0];
     res.setHeader('Cache-Control', 'no-store');
@@ -35,7 +41,9 @@ export function scoreboard(file, clock = () => new Date()) {
       res.writeHead(status, {'Content-Type':'application/json'});
       res.end(JSON.stringify(body));
     }
-    if (path !== '/api/wdr/daily') return send(404, {});
+    if (!['/api/wdr/daily','/api/wdr/pov'].includes(path)) return send(404, {});
+    const {archive, champion, history, lastWinner, reset, save, top, best} =
+      path === '/api/wdr/pov' ? driver : classic;
     try {
       let entry;
       if (req.method === 'POST') {
@@ -68,7 +76,7 @@ export function scoreboard(file, clock = () => new Date()) {
       send(error instanceof SyntaxError ? 400 : 500, {});
     }
   });
-  server.on('close', () => db.close());
+  server.on('close', () => {classic.db.close(); driver.db.close()});
   return server;
 }
 

@@ -96,7 +96,7 @@ export default function ArcadePage() {
           <div className="arcade-card-info">
             <img className="duck-logo" src="/assets/ddb/logo.png" alt="Duck Duck Bros." />
             <strong>The Swamp Princess</strong>
-            <span>Collect ten beacons to open the festival worlds and the final swamp. Explore any stage in Practice.</span>
+            <span>Rescue five ducklings and beat the boss to open the next world. Light all ten beacons to find the hidden swamp.</span>
             <span className="arcade-play">Play Duck Duck Bros. →</span>
             <span>Keyboard · Touch · Xbox controller</span>
             <div className="duck-scenes">

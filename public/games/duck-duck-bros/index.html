@@ -458,7 +458,7 @@ const phoneMenus={
  story:['Enter:Continue','']
 }
 function menuController(){
- const [actions,tools]=phoneMenus[mode]
+ const [actions,tools]=phoneMenus[mode==='won'&&practice?'lost':mode]
  const navigate=['files','map','wardrobe'].includes(mode)
  const row=document.createElement('div')
  deck.append(row)
@@ -513,7 +513,7 @@ function touchLayout(){
  play:[(canExpand?'full:⛶ ':'')+'shade:Fade KeyN:Sound ArrowLeft:←* ArrowRight:→* KeyQ:Pulse ArrowDown:↓','Enter:Pause KeyE:Bird ShiftLeft:Run* KeyX:Attack* Space:Jump*'],
  pause:['KeyM:Map* KeyR:Retry*','KeyN:Sound* Enter:Resume*'],
  lost:['KeyM:Map*','Enter:Retry*'],
- won:['KeyM:Map*','Enter:Next*']
+ won:['KeyM:Map*',practice?'Enter:Retry*':'Enter:Next*']
  }[mode]||['Enter:Continue*']
  if(intro)groups=[mode==='title'?'KeyP:Preview KeyN:Sound':'Escape:Back KeyN:Sound']
  deck.replaceChildren()
@@ -587,18 +587,34 @@ const occasions=['Halloween','Christmas','Easter',"Valentine’s Day","New Year�
 const colors=['#ffbc63','#89f3ff','#c7ff83','#ffb4d2','#ffdf7b']
 const mapWorld=(n=level)=>season(n)?10+holiday(n):Math.floor(n/6)
 const firstStage=w=>w<10?w*6:60+4*(w-10)
-const seasonalAccess=()=>practice||litCount()===10
+// World access is derived from the active slot, never from the selected map.
+function unlockedWorld(){
+ const first=regions.findIndex((_,i)=>!lit(i))
+ return first<0?14:first
+}
+const seasonalAccess=()=>unlockedWorld()===14
+const previewLimit=()=>Math.min(14,unlockedWorld()+1)
+const canPlay=n=>n===80?seasonalAccess():mapWorld(n)<=unlockedWorld()
+function canPractice(n){
+ if(!canPlay(n))return false
+ if(n===80||profile.best[n]!=null||profile.played[n])return true
+ // The next unfinished stage in each open world is the current challenge.
+ for(let i=firstStage(mapWorld(n));i<n;i++)if(profile.best[i]==null)return false
+ return true
+}
+let practiceStage=-1
 function changeWorld(delta){
- const total=seasonalAccess()?15:10
+ if(practice)return
+ const total=previewLimit()+1
  level=firstStage((mapWorld()+delta+total)%total);tune([440,660])
 }
-const swampOpen=()=>practice||litCount()===10
+const swampOpen=()=>seasonalAccess()
 let mainReturn=0
 function returnMap(){
  level=mainReturn;mode='map';previousMapReset()
 }
 function enterFinal(){
- if(!swampOpen())return
+ if(!swampOpen()||practice)return
  mainReturn=level
  level=80;playStage()
 }
@@ -665,11 +681,13 @@ function equip(){
  ;(practice?tryOn:profile.wardrobe)[hero]=look;autosave();sound(740)
 }
 function setPractice(){
+ if(!practice&&!canPractice(level))return sound(150)
  practice=!practice
- if(!practice){if(season()&&!seasonalAccess()){level=profile.last;previousMapReset()}hard=!!profile?.hard;selectBird(profile?.hero||0)}
+ practiceStage=practice?level:-1
+ if(!practice){hard=!!profile?.hard;selectBird(profile?.hero||0)}
  sound(540)
 }
-function blank(){return {version:1,wardrobe:{},legacy:false,hard:false,hardResume:null,medals:{},normal:{},last:0,hero:0,nests:{},best:{},resume:null}}
+function blank(){return {version:1,played:{},wardrobe:{},legacy:false,hard:false,hardResume:null,medals:{},normal:{},last:0,hero:0,nests:{},best:{},resume:null}}
 function validIndex(n,limit=names.length){return Number.isInteger(n)&&n>=0&&n<limit}
 function clean(data){
  if(!data||data.version!==1||!validIndex(data.last)||!validIndex(data.hero,roster.length)||!data.best)throw Error('Invalid save')
@@ -677,6 +695,10 @@ function clean(data){
  for(let i=0;i<names.length;i++)if(validIndex(data.best[i],1000))v.best[i]=data.best[i]
  for(let i=0;i<names.length;i++)if(!bossStage(i)&&data.nests?.[i]===true)v.nests[i]=true
  for(let n=0;n<9;n++)if(validIndex(data.wardrobe?.[n],21))v.wardrobe[n]=data.wardrobe[n]
+ for(let i=0;i<names.length;i++){
+ if(data.played?.[i]===true||v.best[i]!=null||data.resume?.stage===i||data.hardResume?.stage===i)v.played[i]=true
+ }
+ if(!data.played&&data.intro)v.played[v.last]=true
  v.intro=!!data.intro||v.legacy||Object.keys(v.best).length>0;v.hard=!!data.hard
  for(let i=0;i<names.length;i++){
  if(data.medals?.[i])v.medals[i]=true
@@ -711,7 +733,8 @@ try{
 }catch{storageOK=false}
 function autosave(last=level){
  if(!profile||practice||mode==='demo')return
- profile.last=last<80?last:mainReturn;profile.hero=hero;storeFile(slot,profile)
+ if(canPlay(last))profile.last=last<80?last:mainReturn
+ profile.hero=hero;storeFile(slot,profile)
 }
 function flagSave(){
  if(!profile||practice||mode!=='play')return
@@ -726,7 +749,7 @@ function story(kind,after){
 }
 function endStory(){const done=scene.after;scene=null;done()}
 function playStage(retry=false){
- if(season()&&!seasonalAccess()){level=54;mode='map';return}
+ if(!canPlay(level)||(practice&&level!==practiceStage)){mode='map';sound(150);return}
  if(!practice&&profile&&!profile.intro&&!retry&&level<60){
  profile.intro=true;autosave();return story('intro',()=>playStage())
  }
@@ -743,11 +766,12 @@ function playStage(retry=false){
  if(licensed)feathers=[]
  earned=Math.floor(count()/eggCost());spawn();say('Checkpoint restored')
  }
+ if(!practice)profile.played[level]=true
  mode='play';autosave();sound(440)
 }
 let previousMapReset=()=>{}
 function openFile(){
- profile=files[slot]||blank();practice=false;hard=profile.hard;level=season(profile.last)&&!seasonalAccess()?0:profile.last;mode='map';previousMapReset();selectBird(profile.hero)
+ profile=files[slot]||blank();practice=false;hard=profile.hard;level=canPlay(profile.last)?profile.last:firstStage(unlockedWorld());mode='map';previousMapReset();selectBird(profile.hero)
  try{localStorage.ddbLast=String(slot)}catch{}
  autosave();tune([523,659,784])
 }
@@ -897,12 +921,13 @@ function reset(initial){
 reset()
 function say(str){msg=str;notice=1.6}
 function nextStage(){
+ if(practice)return level
  if(level===80)return mainReturn
  if(season())return Math.min(79,level+1)
  if(newBeacon&&litCount()===10)return 60
  const base=region()*6
- if(!practice&&profile&&level%6===5&&!lit(region()))return base+[0,1,2,3,4].find(i=>profile.best[base+i]==null)
- else if(newBeacon&&!practice&&litCount()<10){
+ if(profile&&level%6===5&&!lit(region()))return base+[0,1,2,3,4].find(i=>profile.best[base+i]==null)
+ else if(newBeacon&&litCount()<10){
  let next=region()
  do{next=(next+1)%regions.length}while(lit(next))
  return next*6+[0,1,2,3,4,5].find(i=>profile.best[next*6+i]==null)
@@ -910,6 +935,7 @@ function nextStage(){
 }
 function toggle(){
  if(mode=='won'){
+ if(practice)return playStage(true)
  const back=()=>{level=nextStage();mode='map';previousMapReset()}
  if(level===80&&!practice)return story('end',back)
  if(newBeacon&&!practice)return story('travel',back)
@@ -1149,8 +1175,9 @@ function step(dt,q,edge){
  if(mode==='demo')return
  mode='won';tune([523,659,784,1047,988,1047],.105);chorusStart=performance.now()/1000;lastPeep=-1
  newBeacon=false
- resultText=boss?'HUNTER DEFEATED!':'STAGE CLEARED!'
+ resultText=practice?'PRACTICE COMPLETE':boss?'HUNTER DEFEATED!':'STAGE CLEARED!'
  resultDetail=boss?'All '+boss.max+' hearts cleared!':count()+' peas collected'
+ if(practice)resultDetail='Retry this stage or return to the map'
  if(!practice&&profile){
  const already=lit(region()),first=profile.best[level]==null
  profile[hard?'medals':'normal'][level]=true
@@ -1170,7 +1197,12 @@ function step(dt,q,edge){
  resultText=boss?'HUNTER DEFEATED!':first?'DUCKLING HOME!':'STAGE CLEARED!'
  resultDetail=rescued(region())+' / 5 rescued   •   '+(profile.best[region()*6+5]!=null?'Hunter defeated':'Hunter remains')
  }
+ if(newBeacon&&litCount()<10){
+ const nextWorld=mapWorld(nextStage())
+ resultDetail='World '+(nextWorld+1)+' unlocked: '+regions[nextWorld]
+ }
  if(newBeacon&&[0,1,2,3,4,6].includes(region()))resultDetail+='  •  '+roster[region()===6?7:region()+2]+' joined!'
+
  if(profile[checkpoint()]?.stage===level)profile[checkpoint()]=null
  autosave(nextStage())
  }
@@ -1609,7 +1641,7 @@ Promise.all(['actors','pond','kit','marshChart','harvestChart','gameLogo','birds
  label((look+1)+' / '+costumes.length+(phoneUI()?'': '   •   '+(pad?'RB':'E')+'  Change bird'),624,338,17,'#92f4dc')
 
  card(22,438,916,78,'#101834ed',null)
- if(!practice)label('Use Practice on the map to try all nine birds.',624,380,16,'#fff1b0')
+ if(!practice)label('Use Practice to try all nine birds.',624,380,16,'#fff1b0')
  label(phoneUI()?'← → Outfit      ↑ ↓ Bird':'← →  Outfit     A / Enter  Equip     B / Esc  Map',480,482,18)
  }
  function mapScreen(){
@@ -1723,9 +1755,12 @@ Promise.all(['actors','pond','kit','marshChart','harvestChart','gameLogo','birds
  if(!bossStage(level))label(profile?.nests?.[level]?'Nest found ✓':'Nest ?' ,650,448,16,'#ffdf78')
  card(727,392,192,62,tint,'#fdf9dc',28)
  g.font='bold 20px Consolas,monospace';g.fillStyle='#152233';g.textAlign='center'
- g.fillText(!practice&&profile?.[checkpoint()]?.stage===level?(phoneUI()?'Resume':'A  Resume'):(phoneUI()?'Play':'A  Play'),823,430)
+ g.fillText(!canPlay(level)?'LOCKED':!practice&&profile?.[checkpoint()]?.stage===level?(phoneUI()?'Resume':'A  Resume'):(phoneUI()?'Play':'A  Play'),823,430)
  g.fillStyle='#071326eb';g.fillRect(0,488,960,52)
- label(phoneUI()?'← → Stage      ↑ ↓ World':pad?'◀ ▶ Stage    LT RT World    RB Bird    X Practice    B Saves':'← → Stage   ↑ ↓ World   E Bird   P Practice   Esc Saves   Enter Play',480,520,17)
+ if(!canPlay(level))label('Preview only • Clear World '+(unlockedWorld()+1)+' to play',480,521,23,'#ffdb6c')
+ else if(practice)label('Practice only • Exit Practice to change stages',480,521,21,'#ffdb6c')
+ else if(!canPractice(level))label('Play this stage first to practice it',480,521,22,'#ffdb6c')
+ else label(phoneUI()?'← → Stage      ↑ ↓ World':pad?'◀ ▶ Stage    LT RT World    RB Bird    X Practice    B Saves':'← → Stage   ↑ ↓ World   E Bird   P Practice   Esc Saves   Enter Play',480,520,17)
  if(from>=0&&!same&&phase<1){g.fillStyle='rgba(255,255,220,'+.38*(1-phase)+')';g.fillRect(0,0,960,540)}
  }
  function title(){
@@ -1867,15 +1902,19 @@ Promise.all(['actors','pond','kit','marshChart','harvestChart','gameLogo','birds
 function menuStatus(){
  const title=mode==='files'?'Save '+(slot+1)+' · '+(files[slot]?roster[files[slot].hero]:'New game'):
  mode==='map'?levels[level][0]:mode==='wardrobe'?costumes[look]:
- ({pause:'Paused',won:'Stage cleared',lost:'Try again',story:'Story'})[mode]
- const detail=mode==='files'?'← → Choose':mode==='map'||mode==='wardrobe'?roster[hero]:''
+ ({pause:'Paused',won:practice?'Practice complete':'Stage cleared',lost:'Try again',story:'Story'})[mode]
+ const detail=mode==='files'?'← → Choose':mode==='map'&&!canPlay(level)?'Clear World '+(unlockedWorld()+1):mode==='map'&&practice?'Practice':mode==='map'||mode==='wardrobe'?roster[hero]:''
  if(strip.firstChild.textContent!==title)strip.firstChild.textContent=title
  if(strip.lastChild.textContent!==detail)strip.lastChild.textContent=detail
  if(mode==='map'){
+ const playKey=deck.querySelector('[data-key=Enter]')
+ const locked=!canPlay(level)
+ if(playKey&&playKey.disabled!==locked){playKey.disabled=locked;playKey.textContent=locked?'Locked':'Play'}
  const practiceKey=deck.querySelector('[data-key=KeyP]')
+ if(practiceKey&&practiceKey.disabled===canPractice(level))practiceKey.disabled=!canPractice(level)
  if(practiceKey){const text=practice?'Exit practice':'Practice';if(practiceKey.textContent!==text)practiceKey.textContent=text}
  const swamp=deck.querySelector('[data-key=KeyM]')
- if(swamp&&swamp.disabled===swampOpen())swamp.disabled=!swampOpen()
+ if(swamp&&swamp.disabled!==(practice||!swampOpen()))swamp.disabled=practice||!swampOpen()
  }
 }
  const strip=document.getElementById('stage-strip')
@@ -2139,7 +2178,7 @@ function menuStatus(){
  if(mode!='ready'){g.fillStyle='#06183399';g.fillRect(0,0,960,540)}
  label(levels[level][0],480,73,25)
  label(({ready:'SUNSHINE VALLEY',pause:'PAUSED',lost:'TRY AGAIN',won:resultText})[mode],480,139,56,'#ffde3b')
- if(!phoneUI())label(mode=='pause'?'START / ENTER   Resume     R   Restart    M   Map':mode=='won'?(season()?'A / ENTER   Seasonal map':'A / ENTER   Continue'):'A / ENTER   Play again',480,191,24)
+ if(!phoneUI())label(mode=='pause'?'START / ENTER   Resume     R   Restart    M   Map':mode=='won'&&practice?'A / Enter   Retry     M   Map':mode=='won'?(season()?'A / ENTER   Seasonal map':'A / ENTER   Continue'):'A / ENTER   Play again',480,191,24)
  if(!phoneUI())label('A Jump   X Run   B '+(p.fire>0?'Seeds':hero===6&&!boss?'Blast':bird?'Wing gust':'Karate')+'   Y Sound   RB Switch   View Map',480,518,19)
  if(mode==='won'&&!practice&&level<60){
  const completed=litCount()===10
@@ -2195,7 +2234,7 @@ function menuStatus(){
  else if(mapWorld()===9&&seasonalAccess()&&x>=330&&x<=670&&y>=91&&y<=127)changeWorld(1)
  else if(x<322&&y>=86&&y<=123)enterFinal()
  else if(x>684&&y>=69&&y<104)difficulty()
- else if(node>=0){level=page+node;sound(370)}
+ else if(node>=0&&!practice){level=page+node;sound(370)}
  else if(y<85&&x>677)showFiles()
  else if(y<85&&x<356)changeWorld(1)
  else if(y>=369&&y<480){if(x>712)playStage();else selectBird(hero+1)}
@@ -2242,7 +2281,7 @@ function menuStatus(){
  else if(edge.practice){setPractice()}
  else if(edge.prevWorld||edge.nextWorld||edge.up||edge.down){
  changeWorld((edge.nextWorld||edge.down)?1:-1)
- }else if(q.dir&&q.dir!==prevDir){level=Math.max(0,Math.min(seasonalAccess()?79:59,level+q.dir));sound(360)}
+ }else if(!practice&&q.dir&&q.dir!==prevDir){level=Math.max(0,Math.min(firstStage(previewLimit()+1)-1,level+q.dir));sound(360)}
  }else if(mode==='wardrobe'){
  if(edge.back||edge.fest||edge.outfit)mode='map'
  else if(edge.pulse)difficulty()

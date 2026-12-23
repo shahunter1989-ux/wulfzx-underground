@@ -39,7 +39,7 @@ export const links = {
 
 export const navItems = [
   { label: 'Home', href: '#top' },
-  { label: 'Arcade', href: '/arcade/' },
+  { label: 'Games', href: '/games/' },
   { label: '76 Guide', href: links.guide76Landing },
   { label: 'Gallery', href: '/gallery/' },
   { label: 'Music', href: '/painter-of-dreams/' },

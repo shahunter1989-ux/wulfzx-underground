@@ -57,3 +57,20 @@
 .arcade-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; background: #0b1018; text-align: center; }
 @media (max-width: 850px) { .arcade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 540px) { .arcade-grid { grid-template-columns: minmax(0, 1fr); } .arcade-room { padding-block: 24px 40px; } }
+
+.arcade-room .duck-feature {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  margin-bottom: 16px;
+  text-decoration: none;
+}
+.duck-feature .duck-poster { aspect-ratio: 4 / 5; align-self: center; }
+.duck-feature .arcade-card-info { align-content: center; gap: 10px; padding: clamp(16px, 3vw, 36px); }
+.duck-feature .duck-logo { width: min(78%, 320px); aspect-ratio: auto; background: transparent; }
+.duck-feature .arcade-play { font-size: 19px; }
+.duck-scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.duck-scenes img { border-radius: 6px; }
+@media (max-width: 700px) {
+  .arcade-room .duck-feature { grid-template-columns: 1fr; }
+  .duck-feature .duck-poster { display: none; }
+}

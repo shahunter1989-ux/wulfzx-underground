@@ -4,6 +4,7 @@ import { join } from 'node:path'
 const distDir = 'dist'
 const routes = [
   'arcade',
+  'games',
   'office',
   'main/arcade',
   'main',

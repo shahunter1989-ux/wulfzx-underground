@@ -90,6 +90,22 @@ export default function ArcadePage() {
         </div>
         <GamePlayer key={session} game={game} />
       </section>}
+      {!game && (
+        <a className="arcade-card duck-feature" href="/games/duck-duck-bros/">
+          <img className="duck-poster" src="/assets/ddb/01-Fire.png" alt="" />
+          <div className="arcade-card-info">
+            <img className="duck-logo" src="/assets/ddb/logo.png" alt="Duck Duck Bros." />
+            <strong>The Swamp Princess</strong>
+            <span>Collect ten beacons to open the festival worlds and the final swamp. Explore any stage in Practice.</span>
+            <span className="arcade-play">Play Duck Duck Bros. →</span>
+            <span>Keyboard · Touch · Xbox controller</span>
+            <div className="duck-scenes">
+              <img src="/assets/ddb/level0.png" alt="Opening stage gameplay" />
+              <img src="/assets/ddb/level76.png" alt="Festival world gameplay" />
+            </div>
+          </div>
+        </a>
+      )}
       <ul className="arcade-grid" aria-label="Games">
         {gameCards.map((item, index) => {
           const separate = item.launchMode === 'window'

@@ -53,9 +53,9 @@ const links = [
   {
     id: 'arcade',
     category: 'Gaming',
-    title: 'WZXU Arcade',
-    description: 'Six games to explore, including Starfighter and Wulf Pack.',
-    href: `${import.meta.env.BASE_URL}arcade/`,
+    title: 'Games',
+    description: 'Play Duck Duck Bros., Starfighter and more in the WZXU Arcade.',
+    href: `${import.meta.env.BASE_URL}games/`,
     accent: 'blue',
     isInternal: true,
     image: assetPath('wzx-pong-opt.webp'),
@@ -374,7 +374,7 @@ function App() {
     window.location.replace('/main/');
     return null;
   }
-  if (['/arcade', '/arcade/', '/main/arcade', '/main/arcade/'].includes(currentPath)) return <ArcadePage />
+  if (['/games', '/games/', '/arcade', '/arcade/', '/main/arcade', '/main/arcade/'].includes(currentPath)) return <ArcadePage />
   const isPrivacyRoute = currentPath === `${basePath}privacy` || currentPath === `${basePath}privacy/`
   const isSellerInventoryPrivacyRoute = currentPath === `${basePath}privacy/wzxu-seller-inventory` || currentPath === `${basePath}privacy/wzxu-seller-inventory/`
   const isMainWebsiteRoute = currentPath === `${basePath}main` || currentPath.startsWith(`${basePath}main/`)

@@ -1,0 +1,10 @@
+Duck Duck Bros. | Bird recording credits
+
+The individual calls in flock.wav and Calls.wav are adapted from two field recordings by Jonathon Jongsma.
+Mallard, XC62258 (Pip, Moss, Mango, Violet and Pico)
+https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC62258.ogg
+Canada Goose, XC62259 (Gus, Nova, Maple and Lily)
+https://commons.wikimedia.org/wiki/File:Branta_canadensis_-_Canada_Goose_-_XC62259.ogg
+Edits include excerpting, mono conversion, filtering, fades, level adjustment and changes in speed and pitch.
+The source recordings and adapted calls are licensed under Creative Commons Attribution-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0/

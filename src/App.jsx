@@ -183,6 +183,17 @@ const links = [
     imageAlt: 'WZXU Document Reader for Windows, silver document and gold magnifying glass',
   },
   {
+    id: 'card-skin-studio-tools',
+    isNew: true,
+    category: 'Apps & Tools',
+    title: 'WZXU Card Skin Studio',
+    description: 'Design, preview and print custom card skins for both sides.',
+    href: '/card-skin-studio/',
+    accent: 'blue',
+    image: '/card-skin-studio/icon192.png',
+    imageAlt: 'WZXU Card Skin Studio',
+  },
+  {
     id: 'sticker-maker-tools',
     isNew: true,
     category: 'Apps & Tools',

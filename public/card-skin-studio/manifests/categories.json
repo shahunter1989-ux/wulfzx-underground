@@ -1,0 +1,90 @@
+{
+  "anime": {
+    "title": "Anime and manga",
+    "target": 50
+  },
+  "cartoons": {
+    "title": "Cartoons and comics",
+    "target": 40
+  },
+  "humor": {
+    "title": "Humor and memes",
+    "target": 40
+  },
+  "kawaii": {
+    "title": "Cute and kawaii",
+    "target": 30
+  },
+  "gaming": {
+    "title": "Gaming and cyberpunk",
+    "target": 40
+  },
+  "automotive": {
+    "title": "Automotive",
+    "target": 30
+  },
+  "luxury": {
+    "title": "Luxury and elegant",
+    "target": 30
+  },
+  "animals": {
+    "title": "Animals and pets",
+    "target": 25
+  },
+  "nature": {
+    "title": "Nature and landscapes",
+    "target": 25
+  },
+  "floral": {
+    "title": "Floral and botanical",
+    "target": 25
+  },
+  "space": {
+    "title": "Space and science fiction",
+    "target": 25
+  },
+  "abstract": {
+    "title": "Abstract and geometric",
+    "target": 25
+  },
+  "retro": {
+    "title": "Retro and vintage",
+    "target": 25
+  },
+  "fantasy": {
+    "title": "Gothic and fantasy",
+    "target": 20
+  },
+  "sports": {
+    "title": "Sports and fitness",
+    "target": 20
+  },
+  "culture": {
+    "title": "Culture and heritage",
+    "target": 20
+  },
+  "seasonal": {
+    "title": "Holidays and seasonal",
+    "target": 20
+  },
+  "wzxu-exclusive": {
+    "title": "WZXU exclusive collection",
+    "target": 10
+  },
+  "ocean": {
+    "title": "Ocean",
+    "parent": "nature"
+  },
+  "mountains": {
+    "title": "Mountains",
+    "parent": "nature"
+  },
+  "wolves": {
+    "title": "Wolves",
+    "parent": "animals"
+  },
+  "minimalist": {
+    "title": "Minimalist",
+    "parent": "abstract"
+  }
+}

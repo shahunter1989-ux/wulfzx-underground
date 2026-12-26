@@ -1,0 +1,12 @@
+{
+  "name": "WZXU Card Skin Studio",
+  "short_name": "WZXU Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#0058ee",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "icon192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

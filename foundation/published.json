@@ -439,6 +439,19 @@
       "imageAlt": "WZXU Car Detailing App logo"
     },
     {
+      "id": "project-card-skin-studio",
+      "title": "WZXU Card Skin Studio",
+      "description": "Design both sides of a card skin, preview it in 3D and print at actual size.",
+      "category": "Creative Tools",
+      "href": "/card-skin-studio/",
+      "buttonLabel": "Open Card Skin Studio",
+      "enabled": true,
+      "featured": false,
+      "newTab": false,
+      "image": "/assets/card-skin-studio.svg",
+      "imageAlt": "Blue and violet card with a gold chip"
+    },
+    {
       "id": "project-sticker-maker",
       "title": "WZXU Sticker Maker",
       "description": "Make printable stickers with your own image or choose from 50 fun, seasonal, and holiday designs. Add To / From names, choose how many stickers fit on your sheet, and print or save as PDF with optional cutting guides.",

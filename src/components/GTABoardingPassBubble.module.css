@@ -41,6 +41,17 @@
   animation: gta-bubble-float 5s ease-in-out infinite;
   transition: scale 180ms ease, box-shadow 180ms ease;
 }
+.bubble.skins {
+  background: radial-gradient(circle at 34% 18%, #17446e, #081532 65%);
+  border-color: #63e7ff;
+  box-shadow: inset 0 0 14px #217fff70, 0 0 18px #2badff55;
+  gap: 0;
+}
+.skins img { width: 68%; height: auto; }
+.skins span { font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .06em; }
+@media (min-width: 1201px) and (min-height: 681px) and (max-height: 780px) {
+  .shortcuts { transform: scale(.87); transform-origin: bottom right; }
+}
 .bubble.network {
   color: #b7ffea;
   border-color: #8bffe1;
@@ -103,6 +114,7 @@
   .shortcuts { position: relative; inset: auto; flex-direction: row; }
 }
 @media (max-width: 640px) {
+  .skins span { font-size: 8px; }
   .space { padding-inline: 12px; }
   .bubble { width: 76px; height: 76px; }
   .shortcuts { gap: 8px; }

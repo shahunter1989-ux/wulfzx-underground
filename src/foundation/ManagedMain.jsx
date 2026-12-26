@@ -130,6 +130,7 @@ const officeProject = {
   buttonLabel: "Open Office",
 };
 function Projects({ content, all = false }) {
+  const skins = content.projects.find(item => item.enabled && item.id === "project-card-skin-studio");
   const [category, setCategory] = React.useState("All");
   const projects = content.projects.filter(
       (i) => i.enabled && (all || i.featured),
@@ -192,6 +193,9 @@ function Projects({ content, all = false }) {
           <div className="wf-office-project">
             <ProjectCard item={officeProject} />
           </div>
+          {!all && skins && <div className="wf-office-project">
+            <ProjectCard item={skins} />
+          </div>}
         </div>
       </section>
       <section className="wf-future-tools" aria-labelledby="future-tools-title">

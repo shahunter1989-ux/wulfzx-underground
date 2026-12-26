@@ -190,7 +190,7 @@ const links = [
     description: 'Design, preview and print custom card skins for both sides.',
     href: '/card-skin-studio/',
     accent: 'blue',
-    image: '/card-skin-studio/icon192.png',
+    image: '/assets/card-skin-studio.svg',
     imageAlt: 'WZXU Card Skin Studio',
   },
   {

@@ -11,6 +11,11 @@ export default function GTABoardingPassBubble({ paused = false }) {
     <div className={styles.space}>
       <nav className={styles.shortcuts} aria-label="Featured shortcuts">
         <CreatorStudioShortcut paused={paused} />
+        <a className={`${styles.bubble} ${styles.skins}`} href="/card-skin-studio/"
+          aria-label="WZXU Card Skin Studio" title="Open Card Skin Studio" data-paused={paused}>
+          <img src="/assets/card-skin-studio.svg" width="70" height="58" alt="" />
+          <span>CARD SKINS</span>
+        </a>
         <a className={`${styles.bubble} ${styles.office}`} href={`${import.meta.env.BASE_URL}office/`}
           aria-label="WZXU Office" data-paused={paused}>
           <img src={`${import.meta.env.BASE_URL}assets/office-icon.svg`} width="55" height="55" alt="" />

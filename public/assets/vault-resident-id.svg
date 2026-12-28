@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="31" fill="#174b85" stroke="#ffda66" stroke-width="2"/>
+  <g fill="#ffda66" font-family="Arial,sans-serif" text-anchor="middle" font-weight="900">
+    <text x="33" y="18" font-size="10" letter-spacing="2">VAULT</text>
+    <text x="32" y="46" font-size="35">76</text>
+    <path d="M18 50h28v2H18z"/>
+  </g>
+</svg>

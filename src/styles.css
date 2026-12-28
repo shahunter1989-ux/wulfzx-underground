@@ -7468,7 +7468,7 @@ button.link-button { width: 100%; font: inherit; text-align: left; cursor: point
 .assembly-tiles { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 5px 0; background: #171411; padding: 5px 0; }
 .assembly-tile { display: grid; align-self: start; align-items: start; margin: 0 2px; grid-column: span 20; }
 .assembly-pipboy, .assembly-official { grid-column: span 30; }
-.hub-demo-comic :is(.assembly-dispatch, .assembly-boarding) { grid-column: 1 / -1; }
+.hub-demo-comic :is(.assembly-dispatch, .assembly-boarding, .assembly-tool) { grid-column: 1 / -1; }
 .dispatch-shortcut {
   display: flex;
   align-items: center;
@@ -7491,6 +7491,28 @@ button.link-button { width: 100%; font: inherit; text-align: left; cursor: point
   object-fit: contain;
 }
 .dispatch-shortcut small { display: block; margin-top: 4px; color: #ffc2dc; }
+.assembly-office { --tool-color: #78bdff; --tool-bg: #143e72; }
+.assembly-skins { --tool-color: #64e6dc; --tool-bg: #104953; }
+.assembly-creator { --tool-color: #cf9eff; --tool-bg: #472464; }
+.assembly-resident { --tool-color: #ffda66; --tool-bg: #16477a; }
+.assembly-speed { --tool-color: #83e3af; --tool-bg: #10483d; }
+.dispatch-shortcut.tool-shortcut {
+  border-color: var(--tool-color);
+  background: linear-gradient(110deg, var(--tool-bg), #111a30);
+}
+.tool-shortcut small { color: var(--tool-color); }
+.assembly-tile .tool-shortcut img {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  padding: 5px;
+  object-fit: contain;
+  background: #081529;
+  border-radius: 50%;
+  border: 2px solid var(--tool-color);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tool-color) 30%, transparent);
+}
+.assembly-tile .tool-glyph { width: 100%; height: 100%; object-fit: contain; }
 .dispatch-shortcut.boarding-shortcut {
   border-color: #74cbea;
   background: linear-gradient(110deg, #10234a, #0a3050 62%, #3a224c);
@@ -7522,7 +7544,7 @@ button.link-button { width: 100%; font: inherit; text-align: left; cursor: point
 .wasteland-hub-shortcut strong, .wasteland-hub-shortcut small { display: block; }
 .wasteland-hub-shortcut small { margin-top: 4px; color: #ffce8e; }
 .hub-extra .wasteland-theme-icon { width: 100%; height: 100%; object-fit: contain; }
-.hub-demo-comic :is(.assembly-wasteland, .assembly-dispatch, .assembly-boarding) .assembly-mark { top: 50%; bottom: auto; transform: translateY(-50%); height: 30px; }
+.hub-demo-comic :is(.assembly-wasteland, .assembly-dispatch, .assembly-boarding, .assembly-tool) .assembly-mark { top: 50%; bottom: auto; transform: translateY(-50%); height: 30px; }
 .assembly-fallout { grid-column: span 36; }
 .assembly-radio, .assembly-camera { grid-column: span 12; }
 .assembly-tile:is(:hover,:focus-visible) { filter: brightness(1.16); }

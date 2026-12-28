@@ -60,14 +60,20 @@ async function check(browser, width) {
     await page.selectOption('#hub-style',theme)
     if (theme === 'comic') {
       await page.locator('.assembly-dispatch + .assembly-boarding').evaluate(el => el.scrollIntoView({behavior:'instant',block:'center'}))
-      await page.screenshot({path:'dist/dispatch'+width+'.png'})
+      await page.locator('.assembly-speed').evaluate(el => el.scrollIntoView({behavior:'instant',block:'center'}))
+      assert.equal(await page.locator('.tool-shortcut').count(), 5)
+      for (const href of ['/resident-registration/', '/gta-vi-boarding-pass/']) {
+        assert.equal(await page.locator('a[href="' + href + '"]').count(), 1)
+      }
+      await page.locator('.assembly-resident img').evaluate(img => img.decode())
+      await page.screenshot({path:'dist/tools'+width+'.png'})
     }
-    if (theme !== 'comic') assert.match(await page.innerText('body'), /11 DESTINATIONS/)
-    assert.equal(await tiles.count(), 11)
+    if (theme !== 'comic') assert.match(await page.innerText('body'), /16 DESTINATIONS/)
+    assert.equal(await tiles.count(), 16)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), theme)
   }
   await shot('hub')
-  const targets = ['https://wzxu-pipboy-web.vercel.app/?mode=simulator','/main/','Apps & Tools','Gaming','Music & Creators','Fallout 76','https://x.com/Wzxupruh','https://www.tiktok.com/@wzxu.pro','/play/','https://gta-vi-countdown-sable.vercel.app/','/gta-vi-boarding-pass/']
+  const targets = ['https://wzxu-pipboy-web.vercel.app/?mode=simulator','/main/','Apps & Tools','Gaming','Music & Creators','Fallout 76','https://x.com/Wzxupruh','https://www.tiktok.com/@wzxu.pro','/creator-studio/','/office/','/card-skin-studio/','/network-interface/','/resident-registration/','/play/','https://gta-vi-countdown-sable.vercel.app/','/gta-vi-boarding-pass/']
   for (const [i,target] of targets.entries()) {
     const tile = tiles.nth(i)
     assert.ok((await tile.innerText()).includes(String(i+1).padStart(2, '0')))
@@ -79,7 +85,7 @@ async function check(browser, width) {
       await page.keyboard.press('Escape')
     } else assert.equal(await tile.getAttribute('href'), target)
   }
-  await tiles.last().click()
+  await page.locator('.assembly-boarding').click()
   await page.locator('canvas#ticket').waitFor()
   await page.getByText(/Driver Card Generator/i).first().waitFor()
   const text = (await page.innerText('body')).replace(/\s+/g, ' ')

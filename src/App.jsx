@@ -4,7 +4,6 @@ import fieldquoteGuidePages from './fieldquote-guide.json'
 import garageGuidePages from './garage-guide.json'
 import CarDetailingGuide from './CarDetailingGuide'
 import React from 'react'
-import GTABoardingPassBubble from './components/GTABoardingPassBubble'
 import MainWebsite from './MainWebsite'
 import ArcadePage from './ArcadePage'
 import { links as sharedLinks } from './content'
@@ -365,6 +364,13 @@ const links = [
 ]
 
 const destination = (id) => links.find((link) => link.id === id).href
+const workshopTools = {
+  creator: { label: 'Creator Studio', href: '/creator-studio/', icon: '/creator-studio/icon.svg', detail: 'Edit photos and create graphics' },
+  office: { label: 'WZXU Office', href: destination('office-tools'), icon: assetPath('office-icon.svg'), detail: 'Open files and create documents' },
+  skins: { label: 'Card Skin Studio', href: destination('card-skin-studio-tools'), icon: assetPath('card-skin-studio.svg'), detail: 'Design and print custom card skins' },
+  speed: { label: 'Speed Test', href: '/network-interface/', icon: '/network-interface/network-icon.svg', detail: 'Check download, upload and latency' },
+  resident: { label: 'Vault 76 ID Generator', href: '/resident-registration/', icon: assetPath('vault-resident-id.svg'), detail: 'Create your Fallout 76 resident ID' },
+}
 const workshopTiles = [
   ['pipboy', 'Pip-Boy Simulator', destination('pipboy-simulator')],
   ['official', 'Official Website', destination('official')],
@@ -374,6 +380,7 @@ const workshopTiles = [
   ['fallout', 'Fallout 76', '#link-section-fallout-76'],
   ['radio', 'WZXU on X', 'https://x.com/Wzxupruh'],
   ['camera', 'WZXU on TikTok', destination('tiktok')],
+  ...Object.entries(workshopTools).map(([art, tool]) => [art, tool.label, tool.href]),
   ['wasteland', 'Wasteland Dead Run', destination('wasteland-dead-run')],
   ['dispatch', 'GTA VI News', destination('gta-countdown')],
   ['boarding', 'GTA VI Boarding Pass Generator', '/gta-vi-boarding-pass/'],
@@ -577,7 +584,7 @@ function ConsoleArtwork({ theme, art }) {
  return <span className={`console-art console-atlas console-art-${theme}`} aria-hidden="true" style={{backgroundImage:`url(${assetPath('hub-themes/' + theme + '-atlas.webp')})`,backgroundPosition:`${(index % 4) * 100 / 3}% ${index > 3 ? 100 : 0}%`}} />
 }
 function ExtraThemeCard({ theme, art, label, number, detail, isMenu }) {
- return <span className="extra-card"><span className="extra-card-top"><span>{theme === 'departures' ? 'GATE ' : theme === 'desktop' ? 'FILE ' : 'NO. '}{number}</span><span>{theme === 'departures' ? 'BOARDING' : isMenu ? 'COLLECTION' : 'DIRECT LINK'}</span></span><span className="extra-illustration" aria-hidden="true">{art === 'boarding' ? <span className="boarding-icon" aria-hidden="true" style={{ backgroundImage: `url(${passHubIcon})` }} /> : art === 'dispatch' ? <img className="dispatch-icon" src={newsHubIcon} alt="" /> : art === 'wasteland' ? <img className="wasteland-theme-icon" src={wastelandHubIcon} alt="" /> : ['snes','playstation','dreamcast','n64','genesis','gamecube','ps2','xbox','wii','ps3','xbox360','wiiu','ps4','xboxone','switch','ps5','seriesx','switch2'].includes(theme) ? <ConsoleArtwork theme={theme} art={art} /> : ['win8','win81','win10','win11'].includes(theme) ? <span className={'modern-win-icon modern-win-' + art}><ThemeGlyph art={art} /></span> : <span className="extra-theme-art" style={{backgroundImage: `url(${assetPath('hub-themes/' + ({win31:'win2000',win95:'desktop',winme:'win2000'}[theme] || theme) + '-atlas.webp')})`, backgroundPosition: `${((Number(number) - 1) % 4) * 100 / 3}% ${Number(number) > 4 ? 100 : 0}%`}} />}</span><span className="extra-copy"><strong>{label}</strong><small>{detail}</small></span><span className="extra-action">{isMenu ? 'Explore collection' : 'Open destination'} <span aria-hidden="true">{theme === 'desktop' ? '▸' : '↗'}</span></span></span>
+ return <span className="extra-card"><span className="extra-card-top"><span>{theme === 'departures' ? 'GATE ' : theme === 'desktop' ? 'FILE ' : 'NO. '}{number}</span><span>{theme === 'departures' ? 'BOARDING' : isMenu ? 'COLLECTION' : 'DIRECT LINK'}</span></span><span className="extra-illustration" aria-hidden="true">{workshopTools[art] ? <img className="wasteland-theme-icon" src={workshopTools[art].icon} alt="" /> : art === 'boarding' ? <span className="boarding-icon" aria-hidden="true" style={{ backgroundImage: `url(${passHubIcon})` }} /> : art === 'dispatch' ? <img className="dispatch-icon" src={newsHubIcon} alt="" /> : art === 'wasteland' ? <img className="wasteland-theme-icon" src={wastelandHubIcon} alt="" /> : ['snes','playstation','dreamcast','n64','genesis','gamecube','ps2','xbox','wii','ps3','xbox360','wiiu','ps4','xboxone','switch','ps5','seriesx','switch2'].includes(theme) ? <ConsoleArtwork theme={theme} art={art} /> : ['win8','win81','win10','win11'].includes(theme) ? <span className={'modern-win-icon modern-win-' + art}><ThemeGlyph art={art} /></span> : <span className="extra-theme-art" style={{backgroundImage: `url(${assetPath('hub-themes/' + ({win31:'win2000',win95:'desktop',winme:'win2000'}[theme] || theme) + '-atlas.webp')})`, backgroundPosition: `${((Number(number) - 1) % 4) * 100 / 3}% ${Number(number) > 4 ? 100 : 0}%`}} />}</span><span className="extra-copy"><strong>{label}</strong><small>{detail}</small></span><span className="extra-action">{isMenu ? 'Explore collection' : 'Open destination'} <span aria-hidden="true">{theme === 'desktop' ? '▸' : '↗'}</span></span></span>
 }
 const hubDemoStyles = [
   { id: 'comic', name: 'Midnight Electric', detail: 'Illustrated panels · bold creator identity' },
@@ -590,19 +597,20 @@ const hubDemoStyles = [
   { id: 'playroom', name: 'Playroom', detail: 'A colorful sticker board · a little unexpected, completely you' },
 ]
 const hubTileDetails = {
-  pipboy: ['01', 'Explore an interactive wasteland device'],
-  official: ['02', 'Projects, services, and ways to work together'],
-  tools: ['03', 'Useful apps, downloads, and how-to guides'],
-  gaming: ['04', 'Games, arcade experiences, and more'],
-  music: ['05', 'Music and independent creators'],
-  fallout: ['06', 'Your wasteland companion and resources'],
-  radio: ['07', 'Follow WZXU on X'],
-  camera: ['08', 'Watch WZXU on TikTok'],
-  boarding: ['11', 'Create a boarding pass, license plate or driver card'],
-  dispatch: ['10', 'Leonida Dispatch · News & patch notes'],
-  wasteland: ['09', 'Drive the endless wasteland'],
+  pipboy: 'Explore an interactive wasteland device',
+  official: 'Projects, services, and ways to work together',
+  tools: 'Useful apps, downloads, and how-to guides',
+  gaming: 'Games, arcade experiences, and more',
+  music: 'Music and independent creators',
+  fallout: 'Your wasteland companion and resources',
+  radio: 'Follow WZXU on X',
+  camera: 'Watch WZXU on TikTok',
+  boarding: 'Create a boarding pass, license plate or driver card',
+  dispatch: 'Leonida Dispatch · News & patch notes',
+  wasteland: 'Drive the endless wasteland',
 }
 function ThemeGlyph({ art }) {
+  if (workshopTools[art]) return <img className="tool-glyph" src={workshopTools[art].icon} alt="" />
   const paths = {
     pipboy: 'M22 6h20v8H22z M22 50h20v8H22z M18 14h28v36H18z M24 22h16v18H24z M46 25h5v12h-5',
     official: 'M10 54V22L32 8l22 14v32H10z M23 54V36h18v18 M18 24h6 M40 24h6',
@@ -618,7 +626,7 @@ function ThemeGlyph({ art }) {
   }
   return <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[art]} /></svg>
 }
-function HubTileVisual({ art, label, theme, isMenu }) {
+function HubTileVisual({ index, art, label, theme, isMenu }) {
   if (theme === 'comic' && art === 'boarding') {
     return <span className="dispatch-shortcut boarding-shortcut">
       <span className="boarding-icon" aria-hidden="true" style={{ backgroundImage: `url(${passHubIcon})` }} />
@@ -637,10 +645,18 @@ function HubTileVisual({ art, label, theme, isMenu }) {
       <span><strong>{label}</strong><small>Endless driving survival</small></span>
     </span>
   }
+  const tool = workshopTools[art]
+  if (tool && theme === 'comic') {
+    return <span className="dispatch-shortcut tool-shortcut">
+      <img src={tool.icon} alt="" />
+      <span><strong>{label}</strong><small>{tool.detail}</small></span>
+    </span>
+  }
   if (theme === 'comic') return <img src={assetPath('assembly/' + art + '.webp')} alt={label} />
-  const [number, detail] = hubTileDetails[art]
+  const number = String(index + 1).padStart(2, '0')
+  const detail = tool?.detail ?? hubTileDetails[art]
   if (extraHubThemes[theme]) return <ExtraThemeCard {...{theme, art, label, number, detail, isMenu}} />
-  if (theme === 'playroom') return <span className="playroom-card"><span className="playroom-art" aria-hidden="true" style={['wasteland', 'dispatch', 'boarding'].includes(art) ? {backgroundImage: `url(${art === 'boarding' ? passHubIcon : art === 'dispatch' ? newsHubIcon : wastelandHubIcon})`, backgroundSize: 'cover', backgroundPosition: 'center'} : {backgroundPosition: `${((Number(number) - 1) % 4) * 100 / 3}% ${Number(number) > 4 ? 100 : 0}%`}} /><span className="playroom-copy"><strong>{label}</strong><small>{detail}</small></span><span className="playroom-action">{isMenu ? 'See what’s inside +' : 'Let’s go ↗'}</span></span>
+  if (theme === 'playroom') return <span className="playroom-card"><span className="playroom-art" aria-hidden="true" style={tool ? {backgroundImage: `url(${tool.icon})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center'} : ['wasteland', 'dispatch', 'boarding'].includes(art) ? {backgroundImage: `url(${art === 'boarding' ? passHubIcon : art === 'dispatch' ? newsHubIcon : wastelandHubIcon})`, backgroundSize: 'cover', backgroundPosition: 'center'} : {backgroundPosition: `${((Number(number) - 1) % 4) * 100 / 3}% ${Number(number) > 4 ? 100 : 0}%`}} /><span className="playroom-copy"><strong>{label}</strong><small>{detail}</small></span><span className="playroom-action">{isMenu ? 'See what’s inside +' : 'Let’s go ↗'}</span></span>
   if (theme === 'aurora' || theme === 'blueprint') return <span className="concept-card"><span className="concept-symbol"><ThemeGlyph art={art} /></span><span className="concept-number">{number} / {isMenu ? 'COLLECTION' : 'DESTINATION'}</span><strong>{label}</strong><small>{detail}</small><span className="concept-action">{isMenu ? 'Open collection +' : 'Explore ↗'}</span></span>
   if (theme === 'studio') return <span className="studio-card"><span className="studio-art"><ThemeGlyph art={art} /><span aria-hidden="true">{number} / WZXU</span></span><span className="studio-copy"><small>{isMenu ? 'CURATED COLLECTION' : 'EXPLORE THE PROJECT'}</small><strong>{label}</strong><span>{detail}</span><b>{isMenu ? 'Browse collection +' : 'Explore destination ↗'}</b></span></span>
   return <span className="hub-demo-tile-content">{theme === 'terminal' && <span className="terminal-glyph"><ThemeGlyph art={art} /></span>}<span className="hub-demo-number" aria-hidden="true">{number}</span><span className="hub-demo-tile-copy"><strong>{label}</strong><small>{detail}</small></span><span className="hub-demo-arrow" aria-hidden="true">{isMenu ? "+" : "↗"}</span></span>
@@ -686,17 +702,17 @@ function HubPage() {
           </header> : theme === 'editorial' ? <header className="index-brand"><div className="index-topline"><span>WZXU / INDEPENDENT STUDIO</span><span>THE LINK INDEX</span></div><h1 id="brand-title">Good ideas.<br /><em>Built to explore.</em></h1><div className="index-intro"><p>Wulfzx.Underground</p><p>A collection of practical tools, original projects, games, and creative work. Choose your next destination.</p></div></header> : theme === 'playroom' ? <header className="playroom-brand"><span className="playroom-note">WELCOME TO MY CORNER OF THE INTERNET</span><h1 id="brand-title">Serious ideas.<br /><span>Playful energy.</span></h1><p>WZXU · Wulfzx.Underground</p><span className="playroom-stamp" aria-hidden="true">MADE<br />TO CLICK ✦</span><p className="playroom-intro">Pick a card. Find a game, a handy tool, or your next favorite creator.</p></header> : <header className="hub-demo-brand"><span className="hub-demo-eyebrow">{theme === 'terminal' ? 'WZXU NETWORK / CONNECTION ESTABLISHED' : 'INDEPENDENT CREATOR & BUILDER'}</span><h1 id="brand-title">WZXU<span>Wulfzx.Underground</span></h1><p>{theme === 'terminal' ? 'SELECT A DESTINATION TO ESTABLISH CONNECTION_' : 'Digital tools. Original worlds. Built with purpose.'}</p>{theme === 'terminal' ? <div className="terminal-status"><span>● SYSTEM ONLINE</span><span>{String(workshopTiles.length).padStart(2, '0')} DESTINATIONS / READY</span></div> : <div className="studio-signature" aria-hidden="true"><span>W</span><small>DESIGN × TECHNOLOGY<br />INDEPENDENT BY NATURE</small></div>}</header>}
           <nav onPointerDown={updateTilePress} onPointerUp={updateTilePress} onPointerCancel={updateTilePress}
             id="workshop-shortcuts" tabIndex={-1} className="assembly-tiles" aria-label="Workshop shortcuts">
-            {workshopTiles.map(([art, label, href]) => href.startsWith('#') ? (
+            {workshopTiles.map(([art, label, href], index) => href.startsWith('#') ? (
               <button key={art} type="button" aria-haspopup="dialog" className={'assembly-tile assembly-' + art}
                 onClick={(event) => setMenu({ art, category: label, trigger: event.currentTarget })}>
-                <HubTileVisual art={art} label={label} theme={theme} isMenu={href.startsWith("#")} />
+                <HubTileVisual index={index} art={art} label={label} theme={theme} isMenu={href.startsWith("#")} />
                 <span className="assembly-mark" aria-hidden="true">☰</span>
               </button>
             ) : (
-              <a key={art} className={'assembly-tile assembly-' + art} href={href}
+              <a key={art} className={'assembly-tile assembly-' + art + (workshopTools[art] ? ' assembly-tool' : '')} href={href}
                 target={href.startsWith('https://') ? '_blank' : undefined}
                 rel={href.startsWith('https://') ? 'noopener noreferrer' : undefined}>
-                <HubTileVisual art={art} label={label} theme={theme} isMenu={href.startsWith("#")} />
+                <HubTileVisual index={index} art={art} label={label} theme={theme} isMenu={href.startsWith("#")} />
                 {art !== 'radio' && art !== 'camera' && <span className="assembly-mark" aria-hidden="true">{href.startsWith('https://') ? '↗' : '→'}</span>}
               </a>
             ))}
@@ -705,7 +721,6 @@ function HubPage() {
         </section>
       </div>
       {menu && <WorkshopMenu {...menu} theme={theme} onGuide={setGuide} onClose={() => { setMenu(null); requestAnimationFrame(() => menu.trigger.focus()) }} />}
-      <GTABoardingPassBubble paused={motionPaused} />
       {guide?.id === 'dayrange' && <InstructionViewer instructions={dayRangeInstructions} onClose={() => setGuide(null)} />}
       {guide && guide.id !== 'dayrange' && <CarDetailingGuide {...guides[guide.id]} title={'How to use ' + guide.title} onClose={() => setGuide(null)} />}
     </main>

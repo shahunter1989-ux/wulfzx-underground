@@ -203,7 +203,6 @@ function Projects({ content, all = false }) {
           <h2 id="future-tools-title">Future Projects 2</h2>
         </div>
         <div className="wf-project-grid">
-          <ProjectCard item={officeProject} />
           <ProjectCard item={{
             category: "Creative Tools",
             title: "WZXU Creator Studio",

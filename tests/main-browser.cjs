@@ -1,0 +1,90 @@
+// Run against a local production preview with Playwright available on NODE_PATH.
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+
+async function check(browser, width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
+  page.setDefaultTimeout(5000)
+  const go = path => page.goto('http://127.0.0.1:5200' + path, { waitUntil: 'domcontentloaded' })
+  const shot = name => page.screenshot({ path: 'dist/' + name + width + '.png', fullPage: true })
+  let payload
+  await page.route('**/*', async route => {
+    const req = route.request()
+    if (req.method() !== 'POST') return route.continue()
+    if (new URL(req.url()).hostname !== 'formsubmit.co') return route.abort()
+    payload = await new Response(req.postDataBuffer(), { headers: req.headers() }).formData()
+    await route.fulfill({ json: { success: true } })
+  })
+  for (const path of ['/main/what-i-do/', '/main/']) {
+    await go(path)
+    const office = page.locator('#projects a[href="/office/"]')
+    await office.first().waitFor()
+    assert.equal(await office.count(), 1)
+    const projects = await page.innerText('#projects')
+    for (const name of ['Speed Test', 'Creator Studio', 'Card Skin Studio']) assert.ok(projects.includes(name), name)
+    if (path.includes('what-i-do')) {
+      assert.match(projects, /GTA VI Launch Archive/i)
+      await page.locator('#projects a[href*="gta-vi-countdown"]').first().evaluate(a => a.closest('article').scrollIntoView({behavior:'instant',block:'center'}))
+      await page.screenshot({path:'dist/work'+width+'.png'})
+      await page.locator('#future-projects-title').evaluate(h => h.scrollIntoView({behavior:'instant',block:'center'}))
+      await page.screenshot({path:'dist/projects'+width+'.png'})
+      await office.click()
+      await page.getByRole('heading', {name:'WZXU Office',exact:true}).waitFor()
+    }
+  }
+  console.log(width, 'projects and Office OK')
+  await page.getByText(/Discuss a website/).first().click()
+  const topic = page.locator('select[name=topic]')
+  const expected = 'Business website'
+  assert.equal(await topic.inputValue(), expected)
+  await shot('contact')
+  await topic.selectOption('General message')
+  assert.equal(await topic.inputValue(), 'General message')
+  await topic.selectOption(expected)
+  await page.fill('[name=name]', 'Local Test')
+  await page.fill('[name=replyEmail]', 'local@example.invalid')
+  await page.fill('[name=message]', 'Browser regression test for the website inquiry.')
+  await page.click('.contact-submit')
+  await page.waitForSelector('.contact-status-sent')
+  assert.equal(payload.get('topic'), expected)
+  assert.equal(payload.get('_subject'), 'WULFZX Underground - ' + expected)
+  assert.equal(await topic.inputValue(), 'AI project inquiry')
+  for (const query of ['', '?topic=invalid']) {
+    await go('/main/contact/' + query)
+    assert.equal(await topic.inputValue(), 'AI project inquiry')
+  }
+  console.log(width, 'mock contact OK')
+  await go('/')
+  const tiles = page.locator('.assembly-tile')
+  for (const theme of ['win95','win31','winme','win8','win81','win10','win11','terminal','comic','win95']) {
+    await page.selectOption('#hub-style',theme)
+    if (theme !== 'comic') assert.match(await page.innerText('body'), /9 DESTINATIONS/)
+    assert.equal(await tiles.count(), 9)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), theme)
+  }
+  await shot('hub')
+  const targets = ['https://wzxu-pipboy-web.vercel.app/?mode=simulator','/main/','Apps & Tools','Gaming','Music & Creators','Fallout 76','https://x.com/Wzxupruh','https://www.tiktok.com/@wzxu.pro','/play/']
+  for (const [i,target] of targets.entries()) {
+    const tile = tiles.nth(i)
+    assert.ok((await tile.innerText()).includes('0' + (i+1)))
+    if (i >= 2 && i <= 5) {
+      await tile.click()
+      const modal = page.locator('dialog[open]')
+      assert.ok((await modal.innerText()).toLowerCase().includes(target.toLowerCase()),target)
+      assert.ok(await modal.locator('a[href]').count())
+      await page.keyboard.press('Escape')
+    } else assert.equal(await tile.getAttribute('href'), target)
+  }
+  console.log(width, 'hub OK')
+  await page.close()
+}
+
+;(async () => {
+  const browser = await chromium.launch({ channel: process.env.CHANNEL })
+  try {
+    for (const width of [1440,390]) await check(browser,width)
+  } finally {
+    await browser.close()
+  }
+})()
+

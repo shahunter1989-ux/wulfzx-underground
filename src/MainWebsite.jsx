@@ -1282,7 +1282,9 @@ function ContactForm({ email = links.email }) {
   const [contactForm, setContactForm] = React.useState({
     name: '',
     replyEmail: '',
-    topic: 'AI project inquiry',
+    topic: new URLSearchParams(window.location.search).get('topic') === 'website'
+      ? 'Business website'
+      : 'AI project inquiry',
     message: '',
   })
   const [submitStatus, setSubmitStatus] = React.useState('idle')

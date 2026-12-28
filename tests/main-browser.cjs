@@ -23,7 +23,7 @@ async function check(browser, width) {
     const projects = await page.innerText('#projects')
     for (const name of ['Speed Test', 'Creator Studio', 'Card Skin Studio']) assert.ok(projects.includes(name), name)
     if (path.includes('what-i-do')) {
-      assert.match(projects, /GTA VI Launch Archive/i)
+      assert.match(projects, /GTA VI News/i)
       await page.locator('#projects a[href*="gta-vi-countdown"]').first().evaluate(a => a.closest('article').scrollIntoView({behavior:'instant',block:'center'}))
       await page.screenshot({path:'dist/work'+width+'.png'})
       await page.locator('#future-projects-title').evaluate(h => h.scrollIntoView({behavior:'instant',block:'center'}))
@@ -58,15 +58,19 @@ async function check(browser, width) {
   const tiles = page.locator('.assembly-tile')
   for (const theme of ['win95','win31','winme','win8','win81','win10','win11','terminal','comic','win95']) {
     await page.selectOption('#hub-style',theme)
-    if (theme !== 'comic') assert.match(await page.innerText('body'), /9 DESTINATIONS/)
-    assert.equal(await tiles.count(), 9)
+    if (theme === 'comic') {
+      await page.locator('.assembly-dispatch + .assembly-boarding').evaluate(el => el.scrollIntoView({behavior:'instant',block:'center'}))
+      await page.screenshot({path:'dist/dispatch'+width+'.png'})
+    }
+    if (theme !== 'comic') assert.match(await page.innerText('body'), /11 DESTINATIONS/)
+    assert.equal(await tiles.count(), 11)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), theme)
   }
   await shot('hub')
-  const targets = ['https://wzxu-pipboy-web.vercel.app/?mode=simulator','/main/','Apps & Tools','Gaming','Music & Creators','Fallout 76','https://x.com/Wzxupruh','https://www.tiktok.com/@wzxu.pro','/play/']
+  const targets = ['https://wzxu-pipboy-web.vercel.app/?mode=simulator','/main/','Apps & Tools','Gaming','Music & Creators','Fallout 76','https://x.com/Wzxupruh','https://www.tiktok.com/@wzxu.pro','/play/','https://gta-vi-countdown-sable.vercel.app/','/gta-vi-boarding-pass/']
   for (const [i,target] of targets.entries()) {
     const tile = tiles.nth(i)
-    assert.ok((await tile.innerText()).includes('0' + (i+1)))
+    assert.ok((await tile.innerText()).includes(String(i+1).padStart(2, '0')))
     if (i >= 2 && i <= 5) {
       await tile.click()
       const modal = page.locator('dialog[open]')
@@ -74,6 +78,13 @@ async function check(browser, width) {
       assert.ok(await modal.locator('a[href]').count())
       await page.keyboard.press('Escape')
     } else assert.equal(await tile.getAttribute('href'), target)
+  }
+  await tiles.last().click()
+  await page.locator('canvas#ticket').waitFor()
+  await page.getByText(/Driver Card Generator/i).first().waitFor()
+  const text = (await page.innerText('body')).replace(/\s+/g, ' ')
+  for (const title of ['Boarding Pass Generator', 'Vice City License Plate', 'Driver Card Generator']) {
+    assert.ok(text.toLowerCase().includes(title.toLowerCase()))
   }
   console.log(width, 'hub OK')
   await page.close()
@@ -87,4 +98,3 @@ async function check(browser, width) {
     await browser.close()
   }
 })()
-

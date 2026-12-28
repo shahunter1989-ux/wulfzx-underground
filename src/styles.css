@@ -7468,6 +7468,44 @@ button.link-button { width: 100%; font: inherit; text-align: left; cursor: point
 .assembly-tiles { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 5px 0; background: #171411; padding: 5px 0; }
 .assembly-tile { display: grid; align-self: start; align-items: start; margin: 0 2px; grid-column: span 20; }
 .assembly-pipboy, .assembly-official { grid-column: span 30; }
+.hub-demo-comic :is(.assembly-dispatch, .assembly-boarding) { grid-column: 1 / -1; }
+.dispatch-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 8px 44px 8px 10px;
+  border: 1px solid #e47cbe;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #421b50, #1a1538 65%, #112841);
+  color: #fff;
+}
+.assembly-tile .dispatch-icon {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #ff95bc;
+  box-shadow: 0 0 12px #ef529866;
+  background: black;
+  object-fit: contain;
+}
+.dispatch-shortcut small { display: block; margin-top: 4px; color: #ffc2dc; }
+.dispatch-shortcut.boarding-shortcut {
+  border-color: #74cbea;
+  background: linear-gradient(110deg, #10234a, #0a3050 62%, #3a224c);
+}
+.boarding-shortcut small { color: #b4edff; }
+.assembly-tile .boarding-icon {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border: 2px solid #88e3ff;
+  border-radius: 50%;
+  background-size: 620% auto;
+  background-position: 73% 71%;
+  box-shadow: 0 0 12px #47ceff55;
+}
 .hub-demo-comic .assembly-wasteland { grid-column: 1 / -1; }
 .wasteland-hub-shortcut {
   display: flex;
@@ -7484,7 +7522,7 @@ button.link-button { width: 100%; font: inherit; text-align: left; cursor: point
 .wasteland-hub-shortcut strong, .wasteland-hub-shortcut small { display: block; }
 .wasteland-hub-shortcut small { margin-top: 4px; color: #ffce8e; }
 .hub-extra .wasteland-theme-icon { width: 100%; height: 100%; object-fit: contain; }
-.hub-demo-comic .assembly-wasteland .assembly-mark { top: 50%; bottom: auto; transform: translateY(-50%); height: 30px; }
+.hub-demo-comic :is(.assembly-wasteland, .assembly-dispatch, .assembly-boarding) .assembly-mark { top: 50%; bottom: auto; transform: translateY(-50%); height: 30px; }
 .assembly-fallout { grid-column: span 36; }
 .assembly-radio, .assembly-camera { grid-column: span 12; }
 .assembly-tile:is(:hover,:focus-visible) { filter: brightness(1.16); }

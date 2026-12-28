@@ -336,16 +336,16 @@
     },
     {
       "id": "project-21",
-      "title": "GTA VI Launch Archive",
-      "description": "Revisit the original GTA VI launch countdown and browse the trailer archive.",
-      "category": "Hosted tool demo",
+      "title": "GTA VI News",
+      "description": "Read Leonida Dispatch for GTA VI news, patch notes, and upcoming updates.",
+      "category": "Gaming news",
       "href": "https://gta-vi-countdown-sable.vercel.app/",
-      "buttonLabel": "View launch archive",
+      "buttonLabel": "Read the news",
       "enabled": true,
       "featured": false,
       "newTab": true,
       "image": "/assets/gta-vi-countdown-icon.jpg",
-      "imageAlt": "Neon VI artwork for the GTA VI countdown timer demo"
+      "imageAlt": "Neon VI logo"
     },
     {
       "id": "project-22",

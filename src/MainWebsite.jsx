@@ -1297,17 +1297,27 @@ function ContactForm({ email = links.email }) {
   const [submitMessage, setSubmitMessage] = React.useState('')
 
 
+  const sending = submitStatus === 'sending'
+
   const updateContactField = (event) => {
+    event.target.setCustomValidity('')
     const { name, value } = event.target
     setContactForm((current) => ({ ...current, [name]: value }))
-    if (submitStatus !== 'sending') {
-      setSubmitStatus('idle')
-      setSubmitMessage('')
-    }
+    setSubmitStatus('idle')
+    setSubmitMessage('')
   }
 
   const submitContactForm = async (event) => {
     event.preventDefault()
+    if (sending) return
+    for (const field of ['name', 'message']) {
+      if (!contactForm[field].trim()) {
+        const input = event.currentTarget.elements.namedItem(field)
+        input.setCustomValidity(field === 'name' ? 'Please enter your name.' : 'Please enter a message.')
+        input.reportValidity()
+        return
+      }
+    }
     setSubmitStatus('sending')
     setSubmitMessage('Sending your message from the website...')
 
@@ -1364,6 +1374,7 @@ function ContactForm({ email = links.email }) {
           name="name"
           type="text"
           value={contactForm.name}
+          disabled={sending}
           onChange={updateContactField}
           placeholder="Your name"
           autoComplete="name"
@@ -1376,6 +1387,7 @@ function ContactForm({ email = links.email }) {
           name="replyEmail"
           type="email"
           value={contactForm.replyEmail}
+          disabled={sending}
           onChange={updateContactField}
           placeholder="your@email.com"
           autoComplete="email"
@@ -1384,7 +1396,7 @@ function ContactForm({ email = links.email }) {
       </label>
       <label>
         <span>Topic</span>
-        <select name="topic" value={contactForm.topic} onChange={updateContactField}>
+        <select name="topic" value={contactForm.topic} disabled={sending} onChange={updateContactField}>
           <option>AI project inquiry</option>
           <option>Business website</option>
           <option>Business app inquiry</option>
@@ -1398,14 +1410,15 @@ function ContactForm({ email = links.email }) {
         <textarea
           name="message"
           value={contactForm.message}
+          disabled={sending}
           onChange={updateContactField}
           placeholder="Tell me what you want to build, ask, or share."
           rows="5"
           required
         />
       </label>
-      <button className="button button-primary contact-submit" type="submit" disabled={submitStatus === 'sending'}>
-        <AnimatedText text={submitStatus === 'sending' ? 'Sending...' : 'Send Message'} />
+      <button className="button button-primary contact-submit" type="submit" disabled={sending}>
+        <AnimatedText text={sending ? 'Sending...' : 'Send Message'} />
       </button>
       {submitMessage ? (
         <p className={`contact-status contact-status-${submitStatus}`} role="status">

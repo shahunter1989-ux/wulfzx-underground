@@ -335,6 +335,13 @@ export default function ManagedMain({ ContactForm, children, title }) {
     if (data)
       document.title = `${title || (page === "home" ? data.business.name : page === "work" ? "Work" : "Contact")} | WZXU`;
   }, [data, page, title]);
+  // Cross-page fragments can resolve before React mounts the service cards.
+  React.useLayoutEffect(() => {
+    if (page === "work" && window.location.hash === "#services") {
+      document.getElementById("services")?.scrollIntoView({ behavior: "instant" });
+    }
+  }, [page]);
+
   const homepageLinks = data.links.filter((link) => link.enabled && ![
     "https://www.youtube.com/@WZXU76",
     "https://www.instagram.com/wzxu76/",

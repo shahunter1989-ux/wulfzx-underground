@@ -7,6 +7,7 @@ async function check(browser, width) {
   page.setDefaultTimeout(5000)
   const go = path => page.goto('http://127.0.0.1:5200' + path, { waitUntil: 'domcontentloaded' })
   const shot = name => page.screenshot({ path: 'dist/' + name + width + '.png', fullPage: true })
+  const topic = page.locator('select[name=topic]')
   let payload
   await page.route('**/*', async route => {
     const req = route.request()
@@ -33,22 +34,36 @@ async function check(browser, width) {
     }
   }
   console.log(width, 'projects and Office OK')
-  await page.getByText(/Discuss a website/).first().click()
-  const topic = page.locator('select[name=topic]')
-  const expected = 'Business website'
-  assert.equal(await topic.inputValue(), expected)
-  await shot('contact')
-  await topic.selectOption('General message')
-  assert.equal(await topic.inputValue(), 'General message')
-  await topic.selectOption(expected)
-  await page.fill('[name=name]', 'Local Test')
-  await page.fill('[name=replyEmail]', 'local@example.invalid')
-  await page.fill('[name=message]', 'Browser regression test for the website inquiry.')
-  await page.click('.contact-submit')
-  await page.waitForSelector('.contact-status-sent')
-  assert.equal(payload.get('topic'), expected)
-  assert.equal(payload.get('_subject'), 'WULFZX Underground - ' + expected)
-  assert.equal(await topic.inputValue(), 'AI project inquiry')
+  for (const path of ['/main/', '/main/what-i-do/']) {
+    for (const [label, query, expected] of [
+      ['Discuss a website', '?topic=website', 'Business website'],
+      ['Talk about your idea', '?topic=app', 'Business app inquiry'],
+      ['Request artwork', '', 'AI project inquiry'],
+    ]) {
+      await go(path)
+      await page.getByRole('link', { name: label }).click()
+      await page.waitForURL('http://127.0.0.1:5200/main/contact/' + query)
+      await checkSubmission(expected)
+    }
+  }
+
+  async function checkSubmission(expected) {
+    payload = undefined
+
+    assert.equal(await topic.inputValue(), expected)
+    if (expected === 'Business app inquiry') await shot('contact')
+    await topic.selectOption('General message')
+    assert.equal(await topic.inputValue(), 'General message')
+    await topic.selectOption(expected)
+    await page.fill('[name=name]', 'Local Test')
+    await page.fill('[name=replyEmail]', 'local@example.invalid')
+    await page.fill('[name=message]', 'Browser regression test for a synthetic inquiry.')
+    await page.click('.contact-submit')
+    await page.waitForSelector('.contact-status-sent')
+    assert.equal(payload.get('topic'), expected)
+    assert.equal(payload.get('_subject'), 'WULFZX Underground - ' + expected)
+    assert.equal(await topic.inputValue(), 'AI project inquiry')
+  }
   for (const query of ['', '?topic=invalid']) {
     await go('/main/contact/' + query)
     assert.equal(await topic.inputValue(), 'AI project inquiry')

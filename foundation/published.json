@@ -484,7 +484,7 @@
       "title": "Apps & tools",
       "description": "Practical tools and custom workflows that make everyday tasks easier.",
       "category": "Development",
-      "href": "/main/contact/",
+      "href": "/main/contact/?topic=app",
       "buttonLabel": "Talk about your idea",
       "enabled": true,
       "featured": true,

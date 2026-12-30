@@ -1277,14 +1277,20 @@ function WelcomeSection() {
   )
 }
 
+function initialContactTopic() {
+  switch (new URLSearchParams(window.location.search).get('topic')) {
+    case 'website': return 'Business website'
+    case 'app': return 'Business app inquiry'
+    default: return 'AI project inquiry'
+  }
+}
+
 function ContactForm({ email = links.email }) {
   const contactFormEndpoint = `https://formsubmit.co/ajax/${email}`
   const [contactForm, setContactForm] = React.useState({
     name: '',
     replyEmail: '',
-    topic: new URLSearchParams(window.location.search).get('topic') === 'website'
-      ? 'Business website'
-      : 'AI project inquiry',
+    topic: initialContactTopic(),
     message: '',
   })
   const [submitStatus, setSubmitStatus] = React.useState('idle')
@@ -1381,6 +1387,7 @@ function ContactForm({ email = links.email }) {
         <select name="topic" value={contactForm.topic} onChange={updateContactField}>
           <option>AI project inquiry</option>
           <option>Business website</option>
+          <option>Business app inquiry</option>
           <option>Game or guide feedback</option>
           <option>Community collaboration</option>
           <option>General message</option>

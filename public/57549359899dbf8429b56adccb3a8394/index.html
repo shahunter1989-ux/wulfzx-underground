@@ -14,14 +14,14 @@
   const a=new Uint8Array(await r.arrayBuffer())
   return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.subarray(12)))
  }
- const text=new TextDecoder(),data=await load('lesson')
+ const text=new TextDecoder(),data=await load('lesson-v2')
  let pos=data.indexOf(10)+1
  const parts=JSON.parse(text.decode(data.slice(0,pos))).map(n=>data.subarray(pos,pos+=n))
  note.textContent='Loading your video and voice lessons…'
  const url=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
  const movie=url(await load('film'),'video/mp4')
- const clips=parts.slice(3).map(p=>url(p,'audio/mpeg'))
- const html=text.decode(parts[0]).replace('MOVIE_URL',movie).replace('TRACK_URL',url(parts[2],'text/vtt')).replace('SHEET_URL',url(parts[1],'text/html;charset=utf-8'))
+ const clips=parts.slice(4).map(p=>url(p,'audio/mpeg'))
+ const html=text.decode(parts[0]).replace('KDP_URL',url(parts[3],'text/html;charset=utf-8')).replace('MOVIE_URL',movie).replace('TRACK_URL',url(parts[2],'text/vtt')).replace('SHEET_URL',url(parts[1],'text/html;charset=utf-8'))
  document.open()
  window.clips=clips
  document.write(html)

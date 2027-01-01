@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>WZXU · Invitation</title>
+<style>body{background:#191629;color:#faf6ff;font:18px/1.6 system-ui;max-width:560px;margin:16vh auto;padding:24px}b{color:#98f0d2;letter-spacing:3px}progress{width:100%;accent-color:#98f0d2}</style>
+<b>WZXU</b><p id="note" role="status">Open the complete invitation link from Wolf.</p><progress hidden></progress>
+<script>
+(async()=>{
+ const code=location.hash.slice(1),note=document.querySelector('#note'),bar=document.querySelector('progress')
+ if(!/^[a-f0-9]{64}$/.test(code))return
+ try{
+ note.textContent='Opening your classroom…';bar.hidden=false
+ const k=await crypto.subtle.importKey('raw',Uint8Array.from(code.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
+ async function load(name){
+  const r=await fetch(name+'.bin')
+  if(!r.ok)throw Error()
+  const a=new Uint8Array(await r.arrayBuffer())
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.subarray(12)))
+ }
+ const text=new TextDecoder(),data=await load('lesson')
+ let pos=data.indexOf(10)+1
+ const parts=JSON.parse(text.decode(data.slice(0,pos))).map(n=>data.subarray(pos,pos+=n))
+ note.textContent='Loading your video and voice lessons…'
+ const url=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
+ const movie=url(await load('film'),'video/mp4')
+ const clips=parts.slice(3).map(p=>url(p,'audio/mpeg'))
+ const html=text.decode(parts[0]).replace('MOVIE_URL',movie).replace('TRACK_URL',url(parts[2],'text/vtt')).replace('SHEET_URL',url(parts[1],'text/html;charset=utf-8'))
+ document.open()
+ window.clips=clips
+ document.write(html)
+ document.close()
+ }catch{bar.hidden=true;note.textContent='Couldn’t open the classroom. Check your connection and use the complete link from Wolf, including the part after #.'}
+})()
+</script></html>

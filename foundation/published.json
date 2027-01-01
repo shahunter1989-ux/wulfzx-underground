@@ -508,16 +508,10 @@
   ],
   "links": [
     {
-      "id": "link-2",
-      "label": "WZXU76 YouTube",
-      "href": "https://www.youtube.com/@WZXU76",
-      "enabled": true,
-      "newTab": true
-    },
-    {
-      "id": "link-3",
-      "label": "WZXU76 Instagram",
-      "href": "https://www.instagram.com/wzxu76/",
+      "id": "main-instagram",
+      "label": "Instagram @wulf_zx",
+      "href": "https://www.instagram.com/wulf_zx/",
+      "contactOnly": true,
       "enabled": true,
       "newTab": true
     }

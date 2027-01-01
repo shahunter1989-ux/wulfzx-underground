@@ -346,10 +346,7 @@ export default function ManagedMain({ ContactForm, children }) {
     }
   }, [page]);
 
-  const homepageLinks = data.links.filter((link) => link.enabled && ![
-    "https://www.youtube.com/@WZXU76",
-    "https://www.instagram.com/wzxu76/",
-  ].includes(link.href));
+  const homepageLinks = data.links.filter((link) => link.enabled && !link.contactOnly);
   return (
     <div
       className={`wf-site wf-buttons-${data.appearance.buttons}`}

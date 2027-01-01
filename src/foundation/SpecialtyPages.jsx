@@ -7,12 +7,7 @@ export function SiteFrame({ children }) {
   return <div className="wf-site"><a className="wf-skip" href="#specialty-content">Skip to content</a><SiteHeader /><div id="specialty-content">{children}</div><div className="wf-container"><SiteFooter /></div></div>;
 }
 
-export function GallerySurface() {
-  return <>
-    <section className="wf-page-title"><h1>Gallery</h1><p>Artwork, screenshots, and creative work from Wulfzx.Underground.</p></section>
-    <section className="wf-gallery-empty" aria-labelledby="gallery-showcase"><img src="/assets/business-card-wulfzx-logo-opt.webp" alt="" /><div><h2 id="gallery-showcase">A space for the visuals.</h2><p>The first collection is coming soon. Explore the projects behind the work while the gallery takes shape.</p><a className="wf-button" href="/main/what-i-do/">Explore projects ↗</a></div></section>
-  </>;
-}
+export { GallerySurface } from "./Gallery";
 
 export function GuideSurface() {
   const [reducedMotion, setReducedMotion] = React.useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);

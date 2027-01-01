@@ -4,7 +4,7 @@ const pages = {
   main: ['WZXU | Websites, Apps, Games and AI Art', 'Explore websites, useful apps, original games and digital artwork by Wulfzx.Underground. Find a project or get in touch about your own.'],
   'main/what-i-do': ['Projects and Services | WZXU', 'Browse WZXU games, business apps, website demos and creative tools. Explore custom websites, link hubs and AI art services.', 'work'],
   'main/contact': ['Contact Wulfzx.Underground | WZXU', 'Ask about a website, app or artwork, propose a collaboration or share feedback about a WZXU game or guide.'],
-  'main/gallery': ['Creative Gallery | WZXU', 'Visit the WZXU gallery and explore the projects behind the artwork while the first collection is in progress.'],
+  'main/gallery': ['Creative Gallery | WZXU', 'Explore WZXU game art, gameplay screenshots and website designs. View each image up close and open the project behind it.'],
   'main/community-agreement': ['Community Agreement | WZXU', 'Read the Wulfzx.Underground community agreement and guidelines for using WZXU websites and resources.'],
   'main/wasteland-companion-guide': ['Fallout 76 Wasteland Companion Guide | WZXU', 'Explore the WZXU Fallout 76 companion guide for builds, resources and survival tips in Appalachia.', 'guide'],
   games: ['WZXU Arcade | Wulfzx.Underground', 'Play Wasteland Dead Run, Duck Duck Bros., Starfighter and more browser games from WZXU.', 'games'],

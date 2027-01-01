@@ -128,7 +128,40 @@ function projectCategory(value) {
   return /^(business tools?|shipping label tool|private qr utility)$/i.test(category)
     ? "Business tools" : category;
 }
+const groups = {
+  "Apps & Tools": ["Business tools", "Health organization app", "Network tools", "Apps & Tools"],
+  Websites: ["Third-party sample", "Standard tier demo", "Enhanced standard demo", "Creator site demo", "One-page website demo", "Third-party portfolio demo", "Premium service demo", "Web Builds", "Creator link hub"],
+  Games: ["Games"],
+  "AI & Creative": ["AI Tools", "Creative Tools", "Research"],
+  Guides: ["Guide", "Gaming news"],
+  Community: ["Community"],
+};
+function groupFor(item) {
+  const tag = projectCategory(item.category);
+  return Object.keys(groups).find(key => groups[key].includes(tag)) || tag;
+}
+const speedProject = {
+  id: "speed",
+  category: "Network tools",
+  title: "WZXU Speed Test",
+  description: "Measure download speed, upload speed, latency, and jitter from your browser.",
+  image: "/network-interface/network-icon.svg",
+  imageAlt: "",
+  href: "/network-interface/",
+  buttonLabel: "Open speed test",
+};
+const studioProject = {
+  id: "studio",
+  category: "Creative Tools",
+  title: "WZXU Creator Studio",
+  description: "Create graphics, edit images, and design QR codes in your browser.",
+  image: `${import.meta.env.BASE_URL}creator-studio/icon.svg`,
+  imageAlt: "",
+  href: `${import.meta.env.BASE_URL}creator-studio/`,
+  buttonLabel: "Open Creator Studio",
+};
 const officeProject = {
+  id: "office",
   category: "Apps & Tools",
   title: "WZXU Office",
   description: "View files, create editable documents, and print or download Word templates.",
@@ -140,13 +173,9 @@ const officeProject = {
 function Projects({ content, all = false }) {
   const skins = content.projects.find(item => item.enabled && item.id === "project-card-skin-studio");
   const [category, setCategory] = React.useState("All");
-  const projects = content.projects.filter(
-      (i) => i.enabled && (all || i.featured),
-    ),
-    categories = [
-      "All",
-      ...new Set(projects.map((i) => projectCategory(i.category)).filter(Boolean)),
-    ];
+  const projects = content.projects.filter(item => item.enabled && (all || item.featured));
+  if (all) projects.push(speedProject, officeProject, studioProject);
+  const categories = ["All", ...new Set([...Object.keys(groups), ...projects.map(groupFor)])];
   if (!all) {
     const featuredOrder = ["project-wasteland-dead-run", "project-6", "project-fieldquote", "project-1"];
     projects.sort((a, b) => {
@@ -154,16 +183,18 @@ function Projects({ content, all = false }) {
       return rank(a.id) - rank(b.id);
     });
   }
+  const visible = projects.filter(item => category === "All" || groupFor(item) === category);
   return (
     <section className="wf-section" id="projects">
       <div className="wf-section-heading">
         <h2>{all ? "Explore the work" : content.pages.home.projectsTitle}</h2>
+        {all && <a href="/main/gallery/">View gallery ↗</a>}
         {!all && (
           <a href={previewHref("/main/what-i-do/")}>View all projects ↗</a>
         )}
       </div>
       {all && (
-        <div className="wf-filters" aria-label="Project categories">
+        <div className="wf-filters" role="group" aria-label="Project categories">
           {categories.map((c) => (
             <button
               key={c}
@@ -175,53 +206,40 @@ function Projects({ content, all = false }) {
           ))}
         </div>
       )}
+      {all && <span className="wf-result-count" role="status">{visible.length} {visible.length === 1 ? "project" : "projects"}</span>}
       <div className="wf-project-grid">
-        {projects
-          .filter((i) => category === "All" || projectCategory(i.category) === category)
-          .map((item) => (
-            <ProjectCard key={item.id} item={item} />
-          ))}
+        {visible.map((item) => (
+          <ProjectCard key={item.id} item={item} />
+        ))}
       </div>
-      <section aria-labelledby="utilities-title">
-        <div className="wf-section-heading">
-          <h2 id="utilities-title">Apps & utilities</h2>
-        </div>
-        <div className="wf-project-grid">
-          <div className="wf-network-project">
-            <ProjectCard item={{
-              category: "Network tools",
-              title: "WZXU Speed Test",
-              description: "Measure download speed, upload speed, latency, and jitter from your browser.",
-              image: "/network-interface/network-icon.svg",
-              imageAlt: "",
-              href: "/network-interface/",
-              buttonLabel: "Open speed test",
-            }} />
-          </div>
-          <div className="wf-office-project">
-            <ProjectCard item={officeProject} />
-          </div>
-          {!all && skins && <div className="wf-office-project">
-            <ProjectCard item={skins} />
-          </div>}
-        </div>
-      </section>
-      <section className="wf-future-tools" aria-labelledby="creative-tools-title">
-        <div className="wf-section-heading">
-          <h2 id="creative-tools-title">Creative tools</h2>
-        </div>
-        <div className="wf-project-grid">
-          <ProjectCard item={{
-            category: "Creative Tools",
-            title: "WZXU Creator Studio",
-            description: "Create graphics, edit images, and design QR codes in your browser.",
-            image: `${import.meta.env.BASE_URL}creator-studio/icon.svg`,
-            imageAlt: "",
-            href: `${import.meta.env.BASE_URL}creator-studio/`,
-            buttonLabel: "Open Creator Studio",
-          }} />
-        </div>
-      </section>
+      {!all && (
+        <>
+          <section aria-labelledby="utilities-title">
+            <div className="wf-section-heading">
+              <h2 id="utilities-title">Apps & utilities</h2>
+            </div>
+            <div className="wf-project-grid">
+              <div className="wf-network-project">
+                <ProjectCard item={speedProject} />
+              </div>
+              <div className="wf-office-project">
+                <ProjectCard item={officeProject} />
+              </div>
+              {skins && <div className="wf-office-project">
+                <ProjectCard item={skins} />
+              </div>}
+            </div>
+          </section>
+          <section className="wf-future-tools" aria-labelledby="creative-tools-title">
+            <div className="wf-section-heading">
+              <h2 id="creative-tools-title">Creative tools</h2>
+            </div>
+            <div className="wf-project-grid">
+              <ProjectCard item={studioProject} />
+            </div>
+          </section>
+        </>
+      )}
       {!projects.length && <p>New projects are on their way.</p>}
     </section>
   );

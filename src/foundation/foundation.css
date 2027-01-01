@@ -1381,9 +1381,6 @@
 .wf-admin .wf-recovery > summary { cursor:pointer; font-weight:600; }
 @media(max-width:600px) { .wf-admin .wf-shortcuts { grid-template-columns:1fr; } .wf-admin .wf-image-picker .wf-actions { flex-wrap:wrap; } }
 /* Shared specialty surfaces; never target the link hub. */
-.wf-site .wf-gallery-empty { display:grid; grid-template-columns:minmax(180px, .7fr) 1.3fr; align-items:center; gap:clamp(24px,5vw,72px); padding:32px 0 80px; }
-.wf-site .wf-gallery-empty img { width:100%; max-width:360px; border-radius:12px; }
-.wf-site .wf-gallery-empty p { max-width:44ch; color:var(--wf-muted); margin:20px 0 28px; }
 .wf-site .wf-guide-surface h1 { font-size:clamp(32px,5vw,60px); }
 .wf-site .arcade-room { background:transparent; min-height:0; }
 .wf-site .arcade-room .wf-page-title { padding-top:36px; }
@@ -1397,7 +1394,6 @@
 .wf-site .privacy-content p, .wf-site .privacy-content li { color:#aab8ca; font-family:inherit; line-height:1.75; }
 .wf-site .privacy-page a { color:#69b5ff; }
 .wf-site .privacy-footer { background:none; padding:24px 0; }
-@media(max-width:640px) { .wf-site .wf-gallery-empty { grid-template-columns:1fr; } .wf-site .wf-gallery-empty img { max-width:240px; } }
 
 
 

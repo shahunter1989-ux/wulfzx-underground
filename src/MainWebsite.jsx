@@ -1281,6 +1281,7 @@ function initialContactTopic() {
   switch (new URLSearchParams(window.location.search).get('topic')) {
     case 'website': return 'Business website'
     case 'app': return 'Business app inquiry'
+    case 'game': return 'Game or guide feedback'
     case 'art': return 'AI project inquiry'
     default: return 'General message'
   }

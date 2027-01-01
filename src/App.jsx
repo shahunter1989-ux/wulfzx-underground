@@ -353,10 +353,19 @@ const links = [
     imageAlt: 'Wulfzx.Underground Cash App themed icon',
   },
   {
+    id: 'tiktok-main',
+    category: 'TikTok',
+    title: '@wulfzx',
+    description: 'My main account · Wulfzx.Underground',
+    href: 'https://www.tiktok.com/@wulfzx',
+    accent: 'social',
+    Icon: TikTokIcon,
+  },
+  {
     id: 'tiktok',
-    category: 'Social',
-    title: 'TikTok',
-    description: 'Follow Wulfzx on TikTok.',
+    category: 'TikTok',
+    title: '@wzxu.pro',
+    description: 'Tech news, tips, and short explainers',
     href: 'https://www.tiktok.com/@wzxu.pro',
     accent: 'social',
     Icon: TikTokIcon,
@@ -365,6 +374,7 @@ const links = [
 
 const destination = (id) => links.find((link) => link.id === id).href
 const workshopTools = {
+  instagram: { label: 'Instagram · @wulf_zx', href: 'https://www.instagram.com/wulf_zx/', icon: assetPath('instagram.svg'), detail: 'Follow my latest posts and stories' },
   creator: { label: 'Creator Studio', href: '/creator-studio/', icon: '/creator-studio/icon.svg', detail: 'Edit photos and create graphics' },
   office: { label: 'WZXU Office', href: destination('office-tools'), icon: assetPath('office-icon.svg'), detail: 'Open files and create documents' },
   skins: { label: 'Card Skin Studio', href: destination('card-skin-studio-tools'), icon: assetPath('card-skin-studio.svg'), detail: 'Design and print custom card skins' },
@@ -379,7 +389,7 @@ const workshopTiles = [
   ['music', 'Music & Creators', '#link-section-music-creators'],
   ['fallout', 'Fallout 76', '#link-section-fallout-76'],
   ['radio', 'WZXU on X', 'https://x.com/Wzxupruh'],
-  ['camera', 'WZXU on TikTok', destination('tiktok')],
+  ['camera', 'TikTok', '#tiktok'],
   ...Object.entries(workshopTools).map(([art, tool]) => [art, tool.label, tool.href]),
   ['wasteland', 'Wasteland Dead Run', destination('wasteland-dead-run')],
   ['dispatch', 'GTA VI News', destination('gta-countdown')],
@@ -604,7 +614,7 @@ const hubTileDetails = {
   music: 'Music and independent creators',
   fallout: 'Your wasteland companion and resources',
   radio: 'Follow WZXU on X',
-  camera: 'Watch WZXU on TikTok',
+  camera: 'Choose a TikTok profile',
   boarding: 'Create a boarding pass, license plate or driver card',
   dispatch: 'Leonida Dispatch · News & patch notes',
   wasteland: 'Drive the endless wasteland',

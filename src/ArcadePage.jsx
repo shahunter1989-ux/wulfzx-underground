@@ -1,3 +1,4 @@
+import { cardImage } from './cardImage'
 import React from 'react'
 import { SiteFrame } from './foundation/SpecialtyPages'
 import { gameCards } from './content'
@@ -92,16 +93,16 @@ export default function ArcadePage() {
       </section>}
       {!game && (
         <a className="arcade-card duck-feature" href="/games/duck-duck-bros/">
-          <img className="duck-poster" src="/assets/ddb/01-Fire.png" alt="" />
+          <img className="duck-poster" {...cardImage('/assets/ddb/01-Fire.png', '400px')} loading="lazy" alt="" />
           <div className="arcade-card-info">
-            <img className="duck-logo" src="/assets/ddb/logo.png" alt="Duck Duck Bros." />
+            <img className="duck-logo" {...cardImage('/assets/ddb/logo.png', '320px')} alt="Duck Duck Bros." />
             <strong>The Swamp Princess</strong>
             <span>Rescue five ducklings and beat the boss to open the next world. Light all ten beacons to find the hidden swamp.</span>
             <span className="arcade-play">Play Duck Duck Bros. →</span>
             <span>Keyboard · Touch · Xbox controller</span>
             <div className="duck-scenes">
-              <img src="/assets/ddb/level0.png" alt="Opening stage gameplay" />
-              <img src="/assets/ddb/level76.png" alt="Festival world gameplay" />
+              <img {...cardImage('/assets/ddb/level0.png', '320px')} alt="Opening stage gameplay" />
+              <img {...cardImage('/assets/ddb/level76.png', '320px')} alt="Festival world gameplay" />
             </div>
           </div>
         </a>
@@ -109,9 +110,8 @@ export default function ArcadePage() {
       <ul className="arcade-grid" aria-label="Games">
         {gameCards.map((item, index) => {
           const separate = item.launchMode === 'window'
-          const label = separate ? `Play ${item.title} in a new tab` : `Play ${item.title}`
           const card = <>
-            <img className={item.containArtwork ? 'arcade-art-contained' : undefined} src={item.image} alt="" />
+            <img className={item.containArtwork ? 'arcade-art-contained' : undefined} loading="lazy" {...cardImage(item.image)} alt="" />
             <span className="arcade-card-info">
               <strong>{item.title}</strong>
               <span>{item.description}</span>
@@ -120,8 +120,8 @@ export default function ArcadePage() {
           </>
           return <li key={item.title}>
             {separate
-              ? <a className="arcade-card" href={item.href} target="_blank" rel="noreferrer" aria-label={label}>{card}</a>
-              : <button className="arcade-card" type="button" aria-label={label}
+              ? <a className="arcade-card" href={item.href} target="_blank" rel="noreferrer">{card}</a>
+              : <button className="arcade-card" type="button"
                 onClick={(event) => launch(index, event.currentTarget)}>{card}</button>}
           </li>
         })}

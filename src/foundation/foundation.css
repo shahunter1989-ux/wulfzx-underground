@@ -475,6 +475,9 @@
   width: 100%;
   font: inherit;
 }
+.wf-site .contact-panel :is(input, textarea, select) {
+  font-size: 16px;
+}
 .wf-site .contact-panel small {
   font-size: 12px;
   color: var(--wf-muted);

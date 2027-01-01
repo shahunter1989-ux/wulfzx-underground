@@ -20,8 +20,7 @@ async function check(browser, width) {
     if (request.method() !== 'POST' || url.hostname !== 'formsubmit.co') return route.abort()
     const body = await new Response(request.postDataBuffer(), { headers: request.headers() }).formData()
     posts.push(body)
-    const status = await response
-    await route.fulfill({ status, json: { success: status === 200 } })
+    await route.fulfill(await response)
   })
 
   for (const path of ['/main/', '/main/contact/', '/main/what-i-do/', '/main/what-i-do/#services']) {
@@ -43,6 +42,16 @@ async function check(browser, width) {
   }
   console.log(width, 'Services navigation OK')
 
+  for (const [query, topic] of [['', 'General message'], ['?topic=art', 'AI project inquiry'], ['?topic=website', 'Business website']]) {
+    await go('/main/contact/' + query)
+    assert.equal(await page.locator('#contact-form select').inputValue(), topic)
+  }
+  if (mobile) {
+    await page.click('.wf-menu')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('.wf-menu').getAttribute('aria-expanded'), 'false')
+    assert.ok(await page.locator('.wf-menu').evaluate(button => button === document.activeElement))
+  }
   await go('/main/contact/?topic=app')
   const name = page.locator('[name=name]')
   const message = page.locator('[name=message]')
@@ -57,7 +66,15 @@ async function check(browser, width) {
     await field.fill(value)
   }
 
-  for (const status of [503, 200]) {
+  const replies = [
+    { status: 503, json: { success: false } },
+    { status: 200, json: { success: 'false' } },
+    { status: 200, json: { success: false } },
+    { status: 200, body: 'invalid JSON' },
+    { status: 200, json: { success: 'true' } },
+  ]
+  for (const reply of replies) {
+    const rejected = reply.json?.success !== 'true'
     const pending = Promise.withResolvers()
     response = pending.promise
     const request = page.waitForRequest(req => req.method() === 'POST')
@@ -70,16 +87,16 @@ async function check(browser, width) {
       await page.keyboard.type('Unsent edit')
       assert.equal(await message.inputValue(), 'Synthetic message')
     } finally {
-      pending.resolve(status)
+      pending.resolve(reply)
     }
-    await page.waitForSelector(status === 503 ? '.contact-status-error' : '.contact-status-sent')
+    await page.waitForSelector(rejected ? '.contact-status-error' : '.contact-status-sent')
     assert.ok(await controls.evaluateAll(fields => fields.every(el => !el.disabled)))
-    assert.equal(await message.inputValue(), status === 503 ? 'Synthetic message' : '')
-    assert.equal(await name.inputValue(), status === 503 ? 'Local Test' : '')
+    assert.equal(await message.inputValue(), rejected ? 'Synthetic message' : '')
+    assert.equal(await name.inputValue(), rejected ? 'Local Test' : '')
     assert.equal(posts.at(-1).get('message'), 'Synthetic message')
     assert.equal(posts.at(-1).get('topic'), 'Business app inquiry')
   }
-  assert.equal(posts.length, 2)
+  assert.equal(posts.length, replies.length)
   console.log(width, 'validation, pending lock, failed send and retry OK')
 
   await go('/main/wasteland-companion-guide/')

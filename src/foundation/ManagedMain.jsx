@@ -1,3 +1,4 @@
+import { cardImage } from "../cardImage";
 import React from "react";
 import published from "../../foundation/published.json";
 import { palettes, modules } from "../../foundation/modules";
@@ -32,14 +33,21 @@ export function Destination({
 }
 function previewHref(href) { return href; }
 export function SiteHeader({ preview = false }) {
+  const menuButton = React.useRef(null);
   const [open, setOpen] = React.useState(false),
     p = preview ? "?preview=1" : "";
   return (
-    <header className="wf-header">
-      <a href={`/main/${p}`} aria-label="WZXU home">
+    <header className="wf-header" onKeyDown={(event) => {
+      if (open && event.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    }}>
+      <a href={`/main/${p}`} title="Home">
         <Brand />
       </a>
       <button
+        ref={menuButton}
         className="wf-menu"
         aria-expanded={open}
         aria-controls="wf-nav"
@@ -96,7 +104,7 @@ function ProjectCard({ item }) {
     <article className="wf-project">
       <Destination href={item.href} newTab={item.newTab}>
         {item.image ? (
-          <img src={item.image} alt={item.imageAlt} loading="lazy" />
+          <img {...cardImage(item.image)} alt={item.imageAlt} loading="lazy" />
         ) : (
           <div className="wf-project-placeholder" aria-hidden="true">
             {item.title.slice(0, 1)}
@@ -174,9 +182,9 @@ function Projects({ content, all = false }) {
             <ProjectCard key={item.id} item={item} />
           ))}
       </div>
-      <section aria-labelledby="future-projects-title">
+      <section aria-labelledby="utilities-title">
         <div className="wf-section-heading">
-          <h2 id="future-projects-title">Future projects</h2>
+          <h2 id="utilities-title">Apps & utilities</h2>
         </div>
         <div className="wf-project-grid">
           <div className="wf-network-project">
@@ -198,9 +206,9 @@ function Projects({ content, all = false }) {
           </div>}
         </div>
       </section>
-      <section className="wf-future-tools" aria-labelledby="future-tools-title">
+      <section className="wf-future-tools" aria-labelledby="creative-tools-title">
         <div className="wf-section-heading">
-          <h2 id="future-tools-title">Future Projects 2</h2>
+          <h2 id="creative-tools-title">Creative tools</h2>
         </div>
         <div className="wf-project-grid">
           <ProjectCard item={{
@@ -231,7 +239,7 @@ function Services({ content }) {
           .map((item, index) => (
             <article key={item.id} className="wf-service">
               {item.image ? (
-                <img src={item.image} alt={item.imageAlt} loading="lazy" />
+                <img {...cardImage(item.image)} alt={item.imageAlt} loading="lazy" />
               ) : (
                 <span className="wf-service-number" aria-hidden="true">
                   0{index + 1}
@@ -327,14 +335,10 @@ const sectionRegistry = {
   announcements: Announcements,
   contact: ContactStrip,
 };
-export default function ManagedMain({ ContactForm, children, title }) {
+export default function ManagedMain({ ContactForm, children }) {
   const data = published, error = "", preview = false;
   const path = window.location.pathname.replace(/\/$/, "");
   const page = children ? "specialty" : path.endsWith("/what-i-do") ? "work" : path.endsWith("/contact") ? "contact" : "home";
-  React.useEffect(() => {
-    if (data)
-      document.title = `${title || (page === "home" ? data.business.name : page === "work" ? "Work" : "Contact")} | WZXU`;
-  }, [data, page, title]);
   // Cross-page fragments can resolve before React mounts the service cards.
   React.useLayoutEffect(() => {
     if (page === "work" && window.location.hash === "#services") {

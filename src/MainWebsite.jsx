@@ -378,8 +378,8 @@ function MainWebsite() {
   if (isOwnerPage) return <OwnerRedirect />
   if (window.location.pathname.startsWith(`${homePath}community-agreement`)) return <CommunityAgreement content={entryAgreementContent} />
   if (isPainterOfDreamsPage) return <MusicRedirect />
-  if (isGalleryPage) return <ManagedMain title="Gallery"><GallerySurface /></ManagedMain>
-  if (isWastelandGuidePage) return <ManagedMain title="Wasteland Companion Guide"><GuideSurface /></ManagedMain>
+  if (isGalleryPage) return <ManagedMain><GallerySurface /></ManagedMain>
+  if (isWastelandGuidePage) return <ManagedMain><GuideSurface /></ManagedMain>
   return <ManagedMain ContactForm={ContactForm} />
 }
 
@@ -1281,7 +1281,8 @@ function initialContactTopic() {
   switch (new URLSearchParams(window.location.search).get('topic')) {
     case 'website': return 'Business website'
     case 'app': return 'Business app inquiry'
-    default: return 'AI project inquiry'
+    case 'art': return 'AI project inquiry'
+    default: return 'General message'
   }
 }
 
@@ -1346,10 +1347,14 @@ function ContactForm({ email = links.email }) {
         throw new Error(`Form service responded with ${response.status}`)
       }
 
+      const result = await response.json()
+      if (result?.success !== true && result?.success !== 'true') {
+        throw new Error('Form service did not confirm acceptance')
+      }
       setContactForm({
         name: '',
         replyEmail: '',
-        topic: 'AI project inquiry',
+        topic: initialContactTopic(),
         message: '',
       })
       setSubmitStatus('sent')
@@ -1363,9 +1368,7 @@ function ContactForm({ email = links.email }) {
   return (
     <form className="contact-panel" id="contact-form" onSubmit={submitContactForm}>
       <div className="contact-panel-heading">
-        <h3>
-          <AnimatedText text="Send A Message" />
-        </h3>
+        <h3>Send A Message</h3>
         <p>Project inquiries, AI ideas, business websites, community feedback, or general questions.</p>
       </div>
       <label>

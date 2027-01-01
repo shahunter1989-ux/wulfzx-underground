@@ -497,7 +497,7 @@
       "title": "AI creative",
       "description": "Your idea turned into a polished AI image with a custom creative touch.",
       "category": "Creative work",
-      "href": "/main/contact/",
+      "href": "/main/contact/?topic=art",
       "buttonLabel": "Request artwork",
       "enabled": true,
       "featured": true,
